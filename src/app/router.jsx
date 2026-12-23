@@ -5,7 +5,7 @@ import { Route, Routes } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Box, Container, Skeleton } from '@mui/material';
 
-const HomePage = lazy(() => import('../pages/HomePage'));
+import HomePage from '../pages/HomePage'; // الصفحة الرئيسية فورية لتجنّب إزاحة التخطيط (CLS) عند استبدال هيكل التحميل
 const MenuPage = lazy(() => import('../pages/MenuPage'));
 const ProductDetailsPage = lazy(() => import('../pages/ProductDetailsPage'));
 const CartPage = lazy(() => import('../pages/CartPage'));
