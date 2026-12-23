@@ -9,12 +9,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import FacebookIcon from '@mui/icons-material/Facebook';
 import XIcon from '@mui/icons-material/X';
 import YouTubeIcon from '@mui/icons-material/YouTube';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import PhoneIcon from '@mui/icons-material/Phone';
-import EmailIcon from '@mui/icons-material/Email';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import SendIcon from '@mui/icons-material/Send';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 import Logo from '../common/Logo';
 import Reveal from '../common/Reveal';
@@ -191,7 +186,7 @@ export default function Footer() {
               pt: { xs: 5, md: 7 },
               pb: { xs: 4, md: 5 },
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr 1fr', md: '1.4fr 1fr 1fr 1.3fr' },
+              gridTemplateColumns: { xs: '1fr 1fr', md: '1.6fr 1fr 1fr' },
               gap: { xs: 3.5, md: 5 },
               alignItems: 'start',
             }}
@@ -251,61 +246,6 @@ export default function Footer() {
               </Stack>
             </Box>
 
-            <Box sx={{ gridColumn: { xs: 'span 2', md: 'span 1' } }}>
-              <Typography sx={headingSx}>{t('footerContact')}</Typography>
-              <Stack spacing={1.75}>
-                <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
-                  <LocationOnIcon sx={{ fontSize: 20, color: COPPER_LIGHT, flexShrink: 0 }} />
-                  <Typography variant="body2" sx={{ color: IVORY_SOFT }}>{CONTACT.address[lang]}</Typography>
-                </Stack>
-                <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-                  <PhoneIcon sx={{ fontSize: 20, color: COPPER_LIGHT, flexShrink: 0 }} />
-                  <Link href={`tel:${CONTACT.phone}`} underline="hover" variant="body2" dir="ltr" sx={{ color: IVORY_SOFT }}>
-                    {CONTACT.phone}
-                  </Link>
-                </Stack>
-                <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-                  <EmailIcon sx={{ fontSize: 20, color: COPPER_LIGHT, flexShrink: 0 }} />
-                  <Link
-                    href={`mailto:${CONTACT.email}`}
-                    underline="hover"
-                    variant="body2"
-                    sx={{ color: IVORY_SOFT, wordBreak: 'break-all' }}
-                  >
-                    {CONTACT.email}
-                  </Link>
-                </Stack>
-                <Stack direction="row" spacing={1.25} sx={{ alignItems: 'flex-start' }}>
-                  <AccessTimeIcon sx={{ fontSize: 20, color: COPPER_LIGHT, flexShrink: 0 }} />
-                  <Typography variant="body2" sx={{ color: IVORY_SOFT }}>{CONTACT.hours[lang]}</Typography>
-                </Stack>
-              </Stack>
-            </Box>
-          </Box>
-
-          {/* تنبيه النسخة التجريبية */}
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 1.75,
-              alignItems: 'flex-start',
-              border: '1.5px dashed rgba(232,161,131,0.55)',
-              borderRadius: '20px',
-              px: { xs: 2.5, md: 3.5 },
-              py: 2.5,
-              mb: 4,
-              bgcolor: 'rgba(185,95,67,0.10)',
-            }}
-          >
-            <InfoOutlinedIcon sx={{ color: COPPER_LIGHT, fontSize: 24, flexShrink: 0, mt: 0.25 }} />
-            <Box>
-              <Typography variant="body2" sx={{ color: IVORY, fontWeight: 800, mb: 0.25 }}>
-                {t('demoNoticeTitle')}
-              </Typography>
-              <Typography variant="body2" sx={{ color: IVORY_SOFT }}>
-                {t('demoNoticeText')}
-              </Typography>
-            </Box>
           </Box>
 
           <Divider sx={{ borderColor: 'rgba(250,246,238,0.14)' }} />

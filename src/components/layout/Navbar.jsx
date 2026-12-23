@@ -1,7 +1,7 @@
 // src/components/layout/Navbar.jsx
 import { useEffect, useState } from 'react';
 import {
-  AppBar, Badge, Box, Button, Container, Divider, Drawer, IconButton, Link,
+  AppBar, Badge, Box, Button, Container, Drawer, IconButton,
   List, ListItem, ListItemButton, ListItemIcon, ListItemText, Stack, Toolbar, Typography,
 } from '@mui/material';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
@@ -20,18 +20,14 @@ import LightModeIcon from '@mui/icons-material/LightMode';
 import LanguageIcon from '@mui/icons-material/Language';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
-import PhoneIcon from '@mui/icons-material/Phone';
-import EmailIcon from '@mui/icons-material/Email';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
 
 import { useAppSettings } from '../../context/AppSettingsContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useCartDrawer } from '../../context/CartDrawerContext';
-import { CONTACT } from '../../config/site';
 
 export default function Navbar() {
-  const { t, mode, toggleMode, toggleLang, lang, isRtl } = useAppSettings();
+  const { t, mode, toggleMode, toggleLang, isRtl } = useAppSettings();
   const { totalQuantity } = useCart();
   const { count: wishCount } = useWishlist();
   const { openDrawer } = useCartDrawer();
@@ -283,75 +279,6 @@ export default function Navbar() {
             })}
           </List>
 
-          <Divider sx={{ my: 2, mx: 3 }} />
-
-          <List sx={{ px: 2 }}>
-            <ListItem disablePadding sx={{ mb: 0.75 }}>
-              <ListItemButton
-                component={RouterLink}
-                to="/wishlist"
-                onClick={() => setMobileMenu(false)}
-                sx={{ borderRadius: '16px', px: 2, '&:hover': { backgroundColor: 'custom.brandSoft' } }}
-              >
-                <ListItemIcon sx={{ minWidth: 44, color: 'text.secondary' }}>
-                  <Badge badgeContent={wishCount} color="error" max={99}>
-                    <FavoriteBorderIcon />
-                  </Badge>
-                </ListItemIcon>
-                <ListItemText
-                  primary={t('wishlistTitle')}
-                  slotProps={{ primary: { fontWeight: 600, fontSize: '16px' } }}
-                />
-              </ListItemButton>
-            </ListItem>
-            <ListItem disablePadding>
-              <ListItemButton
-                onClick={() => {
-                  setMobileMenu(false);
-                  openDrawer();
-                }}
-                sx={{ borderRadius: '16px', px: 2, '&:hover': { backgroundColor: 'custom.brandSoft' } }}
-              >
-                <ListItemIcon sx={{ minWidth: 44, color: 'text.secondary' }}>
-                  <Badge badgeContent={totalQuantity} color="secondary" max={99}>
-                    <ShoppingBagOutlinedIcon />
-                  </Badge>
-                </ListItemIcon>
-                <ListItemText
-                  primary={t('navCart')}
-                  slotProps={{ primary: { fontWeight: 600, fontSize: '16px' } }}
-                />
-              </ListItemButton>
-            </ListItem>
-          </List>
-
-          <Divider sx={{ my: 2, mx: 3 }} />
-
-          {/* تواصل سريع من إعدادات الموقع */}
-          <Stack spacing={1.25} sx={{ px: 4 }}>
-            <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-              <PhoneIcon sx={{ fontSize: 19, color: 'custom.accentStrong' }} />
-              <Link href={`tel:${CONTACT.phone}`} underline="hover" color="textSecondary" variant="body2" dir="ltr">
-                {CONTACT.phone}
-              </Link>
-            </Stack>
-            <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-              <EmailIcon sx={{ fontSize: 19, color: 'custom.accentStrong' }} />
-              <Link
-                href={`mailto:${CONTACT.email}`}
-                underline="hover"
-                color="textSecondary"
-                variant="body2"
-                sx={{ wordBreak: 'break-all' }}
-              >
-                {CONTACT.email}
-              </Link>
-            </Stack>
-            <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-              <AccessTimeIcon sx={{ fontSize: 19, color: 'custom.accentStrong' }} />
-              <Typography variant="body2" color="textSecondary">{CONTACT.hours[lang]}</Typography>
-            </Stack>
-          </Stack>
         </Box>
 
         <Box sx={{ borderTop: '1px solid', borderColor: 'custom.border', p: 2.5, bgcolor: 'custom.sandSoft' }}>
