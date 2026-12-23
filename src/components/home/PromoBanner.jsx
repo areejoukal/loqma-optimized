@@ -1,79 +1,109 @@
 // src/components/home/PromoBanner.jsx
-import { Box, Button, Container, Typography } from '@mui/material';
+// بانر عرض بلون غابي مسطح مع أقواس زخرفية وكود خصم بصري (تذكرة).
+import { Box, Button, Container, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
 import { useAppSettings } from '../../context/AppSettingsContext';
 import Reveal from '../common/Reveal';
+import { ArchPattern } from '../common/Ornament';
 
 export default function PromoBanner() {
-  const { t, isRtl } = useAppSettings();
+  const { t } = useAppSettings();
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
       <Reveal>
-        <motion.div
-          whileHover={{ scale: 1.01 }}
-          transition={{ duration: 0.4, ease: 'easeOut' }}
+        <Box
+          sx={{
+            position: 'relative',
+            overflow: 'hidden',
+            bgcolor: 'custom.brandDeep',
+            borderRadius: { xs: '28px', md: '36px' },
+            px: { xs: 3.5, md: 7 },
+            py: { xs: 4.5, md: 6.5 },
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            alignItems: { xs: 'flex-start', md: 'center' },
+            justifyContent: 'space-between',
+            gap: { xs: 3, md: 5 },
+          }}
         >
-          <Box
-            sx={{
-              background: 'linear-gradient(135deg, #35452F 0%, #202D1D 100%)',
-              borderRadius: 4,
-              p: { xs: 4, md: 6 },
-              display: 'flex',
-              flexDirection: { xs: 'column', md: 'row' },
-              alignItems: { xs: 'flex-start', md: 'center' },
-              justifyContent: 'space-between',
-              gap: 3,
-              position: 'relative',
-              overflow: 'hidden',
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                insetInlineEnd: -60,
-                top: -60,
-                width: 240,
-                height: 240,
-                borderRadius: '50%',
-                background: 'rgba(185,95,67,0.25)',
-                animation: 'float 6s ease-in-out infinite',
-              },
-              '@keyframes float': {
-                '0%, 100%': { transform: 'translate(0, 0)' },
-                '50%': { transform: 'translate(-10px, 10px)' },
-              },
-            }}
+          <ArchPattern
+            color="rgba(250,246,238,0.13)"
+            sx={{ width: 360, height: 450, top: -210, insetInlineEnd: -60 }}
+          />
+          {/* نقاط زخرفية */}
+          <Stack
+            aria-hidden="true"
+            direction="row"
+            spacing={1}
+            sx={{ position: 'absolute', bottom: 26, insetInlineStart: { xs: 28, md: 56 } }}
           >
-            <Box sx={{ position: 'relative', zIndex: 1 }}>
-              <Typography
-                variant="h2"
-                component="h2"
-                sx={{ color: '#FAF8F2', mb: 1, fontSize: { xs: '28px', md: '36px' } }}
-              >
-                {t('promoTitle')}
+            {['#E8A183', '#8FA37F', '#E9DCC8'].map((c) => (
+              <Box key={c} sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: c }} />
+            ))}
+          </Stack>
+
+          <Box sx={{ position: 'relative', zIndex: 1, maxWidth: 560 }}>
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1.5 }}>
+              <LocalOfferOutlinedIcon sx={{ color: '#E8A183', fontSize: 22 }} />
+              <Typography variant="overline" component="span" sx={{ color: '#E8A183' }}>
+                LOQMA10
               </Typography>
-              <Typography sx={{ color: 'rgba(250,248,242,0.85)', fontSize: '16px', maxWidth: 520 }}>
-                {t('promoSubtitle')}
+            </Stack>
+            <Typography
+              variant="h2"
+              component="h2"
+              sx={{ color: '#FAF6EE', mb: 1.25, fontSize: { xs: '27px', md: '38px' } }}
+            >
+              {t('promoTitle')}
+            </Typography>
+            <Typography sx={{ color: 'rgba(250,246,238,0.85)', fontSize: { xs: '15px', md: '16.5px' }, lineHeight: 1.8 }}>
+              {t('promoSubtitle')}
+            </Typography>
+          </Box>
+
+          <Stack
+            spacing={2}
+            sx={{ position: 'relative', zIndex: 1, alignItems: { xs: 'stretch', md: 'center' }, width: { xs: '100%', md: 'auto' } }}
+          >
+            {/* تذكرة الكود */}
+            <Box
+              aria-hidden="true"
+              sx={{
+                border: '1.5px dashed rgba(232,161,131,0.8)',
+                borderRadius: '16px',
+                px: 3.5,
+                py: 1.5,
+                textAlign: 'center',
+                bgcolor: 'rgba(185,95,67,0.14)',
+              }}
+            >
+              <Typography
+                dir="ltr"
+                sx={{
+                  color: '#FAF6EE',
+                  fontWeight: 800,
+                  fontSize: '22px',
+                  letterSpacing: '0.18em',
+                  fontFamily: '"Inter", sans-serif',
+                }}
+              >
+                LOQMA10
               </Typography>
             </Box>
             <Button
               component={RouterLink}
               to="/menu"
               variant="contained"
+              color="secondary"
               size="large"
-              sx={{
-                backgroundColor: '#B95F43',
-                color: '#FFF',
-                flexShrink: 0,
-                position: 'relative',
-                zIndex: 1,
-                '&:hover': { backgroundColor: '#9E4D35' },
-              }}
+              sx={{ minWidth: { md: 200 } }}
             >
-              {isRtl ? 'تسوق الآن' : 'Shop Now'}
+              {t('exploreMenu')}
             </Button>
-          </Box>
-        </motion.div>
+          </Stack>
+        </Box>
       </Reveal>
     </Container>
   );

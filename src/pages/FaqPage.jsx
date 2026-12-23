@@ -1,9 +1,13 @@
 // src/pages/FaqPage.jsx
-import { Accordion, AccordionDetails, AccordionSummary, Box, Container, Typography } from '@mui/material';
+import {
+  Accordion, AccordionDetails, AccordionSummary, Box, Button, Container, Stack, Typography,
+} from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Link as RouterLink } from 'react-router-dom';
 import { useAppSettings } from '../context/AppSettingsContext';
 import SEO from '../components/seo/SEO';
 import Reveal from '../components/common/Reveal';
+import PageHeader from '../components/common/PageHeader';
 import { faqSchema } from '../utils/structuredData';
 
 export default function FaqPage() {
@@ -21,44 +25,90 @@ export default function FaqPage() {
   ];
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 6, md: 8 } }}>
+    <Container maxWidth="md" sx={{ py: { xs: 3.5, md: 5 }, pb: { xs: 7, md: 10 } }}>
       <SEO
-        title={t('faqTitle')}
-        description="أسئلة شائعة عن لُقمة — الطلب، التوصيل، ساعات العمل."
+        title={t('metaFaqTitle')}
+        description={t('metaFaqDescription')}
         path="/faq"
         jsonLd={faqSchema(faqs)}
       />
 
       <Reveal>
-        <Box sx={{ textAlign: 'center', mb: 6 }}>
-          <Typography variant="h1" component="h1" sx={{ mb: 1 }}>{t('faqTitle')}</Typography>
-          <Typography variant="body1" color="text.secondary">{t('faqSubtitle')}</Typography>
-        </Box>
+        <PageHeader
+          eyebrow={t('brandName')}
+          title={t('faqTitle')}
+          subtitle={t('faqSubtitle')}
+          align="center"
+        />
       </Reveal>
 
-      {faqs.map((faq, i) => (
-        <Reveal key={i} delay={0.05 * i}>
-          <Accordion
-            sx={{
-              mb: 1.5,
-              borderRadius: '12px !important',
-              '&::before': { display: 'none' },
-              border: '1px solid',
-              borderColor: 'custom.border',
-              boxShadow: 'none',
-            }}
-          >
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>{faq.q}</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                {faq.a}
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-        </Reveal>
-      ))}
+      <Stack spacing={2}>
+        {faqs.map((faq, i) => (
+          <Reveal key={faq.q} delay={0.04 * i}>
+            <Accordion defaultExpanded={i === 0}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                  <Box
+                    aria-hidden="true"
+                    sx={{
+                      width: 38,
+                      height: 42,
+                      flexShrink: 0,
+                      borderRadius: '999px 999px 11px 11px',
+                      bgcolor: 'custom.sandSoft',
+                      border: '1.5px solid',
+                      borderColor: 'custom.sand',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontWeight: 800,
+                      fontSize: '15px',
+                      color: 'custom.accentStrong',
+                    }}
+                  >
+                    {i + 1}
+                  </Box>
+                  <Typography variant="body1" sx={{ fontWeight: 800, fontSize: { xs: '15.5px', md: '16.5px' } }}>
+                    {faq.q}
+                  </Typography>
+                </Stack>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Typography
+                  variant="body1"
+                  color="textSecondary"
+                  sx={{ lineHeight: 1.9, paddingInlineStart: { xs: 0, sm: '54px' } }}
+                >
+                  {faq.a}
+                </Typography>
+              </AccordionDetails>
+            </Accordion>
+          </Reveal>
+        ))}
+      </Stack>
+
+      <Reveal delay={0.2}>
+        <Box
+          sx={{
+            mt: 5,
+            textAlign: 'center',
+            borderRadius: '26px',
+            bgcolor: 'custom.brandSubtle',
+            border: '1px solid',
+            borderColor: 'custom.border',
+            px: 3,
+            py: 4,
+          }}
+        >
+          <Typography variant="h4" component="h2" sx={{ mb: 1 }}>{t('contactTitle')}</Typography>
+          <Typography variant="body2" color="textSecondary" sx={{ mb: 2.5 }}>
+            {t('contactSubtitle')}
+          </Typography>
+          <Button component={RouterLink} to="/contact" variant="contained" size="large">
+            {t('navContact')}
+          </Button>
+        </Box>
+      </Reveal>
     </Container>
   );
 }

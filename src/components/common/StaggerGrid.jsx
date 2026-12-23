@@ -1,40 +1,24 @@
 // src/components/common/StaggerGrid.jsx
-import { motion } from 'framer-motion';
-
-const container = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.05,
-    },
-  },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 50, scale: 0.94 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.55,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-};
+import { motion, useReducedMotion } from 'framer-motion';
 
 export default function StaggerGrid({ children, sx }) {
+  const shouldReduceMotion = useReducedMotion();
+  const container = {
+    hidden: {},
+    visible: {
+      transition: { staggerChildren: shouldReduceMotion ? 0 : 0.09, delayChildren: 0.05 },
+    },
+  };
   return (
     <motion.div
       variants={container}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: false, margin: '-60px' }}
+      viewport={{ once: true, margin: '-60px' }}
       style={{
         display: 'grid',
         gap: '24px',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))',
         ...sx,
       }}
     >
@@ -44,5 +28,18 @@ export default function StaggerGrid({ children, sx }) {
 }
 
 export function StaggerItem({ children }) {
-  return <motion.div variants={item}>{children}</motion.div>;
+  const shouldReduceMotion = useReducedMotion();
+  const item = {
+    hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 32 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: shouldReduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] },
+    },
+  };
+  return (
+    <motion.div variants={item} style={{ height: '100%' }}>
+      {children}
+    </motion.div>
+  );
 }

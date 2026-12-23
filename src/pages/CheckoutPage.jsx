@@ -1,9 +1,16 @@
 // src/pages/CheckoutPage.jsx
 import { useState } from 'react';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
-import { Box, Button, Card, CardContent, Container, Divider, IconButton, Stack, TextField, Typography } from '@mui/material';
+import {
+  Box, Button, Card, CardContent, Container, IconButton, InputAdornment,
+  LinearProgress, Stack, TextField, Typography,
+} from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import LocalOfferIcon from '@mui/icons-material/LocalOffer';
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
+import PersonOutlinedIcon from '@mui/icons-material/PersonOutlined';
+import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
@@ -11,6 +18,8 @@ import { formatPrice } from '../utils/formatPrice';
 import EmptyState from '../components/common/EmptyState';
 import SEO from '../components/seo/SEO';
 import Reveal from '../components/common/Reveal';
+import PageHeader from '../components/common/PageHeader';
+import OrderSteps from '../components/common/OrderSteps';
 
 import {
   computeCheckoutTotals, isValidPromo,
@@ -31,13 +40,14 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <Container maxWidth="lg">
-        <SEO title={t('checkoutTitle')} description="مراجعة الطلب في لُقمة." path="/checkout" />
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <SEO title={t('metaCheckoutTitle')} description={t('metaCheckoutDescription')} path="/checkout" noindex />
         <EmptyState
           title={t('cartEmpty')}
           text={t('cartEmptyCheckout')}
           actionLabel={t('exploreMenu')}
           onAction={() => navigate('/menu')}
+          icon={ShoppingBagOutlinedIcon}
         />
       </Container>
     );
@@ -85,131 +95,250 @@ export default function CheckoutPage() {
     clearCart();
   };
 
+  const freeDeliveryProgress = Math.min(100, (totalPrice / FREE_DELIVERY_THRESHOLD) * 100);
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      <SEO title={t('checkoutTitle')} description="مراجعة الطلب في لُقمة." path="/checkout" />
+    <Container maxWidth="lg" sx={{ py: { xs: 3.5, md: 5 }, pb: { xs: 7, md: 10 } }}>
+      <SEO title={t('metaCheckoutTitle')} description={t('metaCheckoutDescription')} path="/checkout" noindex />
 
       <Reveal>
-        <Typography variant="h1" component="h1" sx={{ mb: 4 }}>{t('checkoutTitle')}</Typography>
+        <PageHeader
+          eyebrow={t('brandName')}
+          title={t('checkoutTitle')}
+          subtitle={t('itemsCount', totalQuantity)}
+          sx={{ mb: { xs: 3.5, md: 4.5 } }}
+        />
       </Reveal>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
+      <OrderSteps current={2} sx={{ mb: { xs: 4.5, md: 6 } }} />
+
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1.05fr) minmax(0, 1fr)' },
+          gap: { xs: 3, md: 4 },
+          alignItems: 'start',
+        }}
+      >
         <Reveal>
-          <Card>
-            <CardContent>
-              <Typography variant="h4" component="h2" sx={{ mb: 3 }}>{t('customerInfo')}</Typography>
-              <Box component="form" onSubmit={handleSubmit} noValidate>
-                <Stack spacing={2.5}>
-                  <TextField
-                    label={t('fullName')}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    error={!!errors.name}
-                    helperText={errors.name}
-                    fullWidth
-                  />
-                  <TextField
-                    label={t('phoneNumber')}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    error={!!errors.phone}
-                    helperText={errors.phone}
-                    fullWidth
-                    slotProps={{ htmlInput: { inputMode: 'tel' } }}
-                  />
-                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                    <Button type="submit" variant="contained" size="large" fullWidth>
-                      {t('confirmOrder')}
-                    </Button>
-                    <Button component={RouterLink} to="/cart" variant="outlined" size="large" fullWidth>
-                      {t('backToCartBtn')}
-                    </Button>
+          <Stack spacing={3}>
+            <Card>
+              <CardContent sx={{ p: { xs: 3, md: 4 } }}>
+                <Typography variant="h4" component="h2" sx={{ mb: 3 }}>{t('customerInfo')}</Typography>
+                <Box component="form" onSubmit={handleSubmit} noValidate>
+                  <Stack spacing={2.5}>
+                    <TextField
+                      label={t('fullName')}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      error={!!errors.name}
+                      helperText={errors.name}
+                      fullWidth
+                      autoComplete="name"
+                      slotProps={{
+                        input: {
+                          startAdornment: (
+                            <InputAdornment position="start">
+                              <PersonOutlinedIcon sx={{ color: 'custom.brandMoss' }} />
+                            </InputAdornment>
+                          ),
+                        },
+                      }}
+                    />
+                    <TextField
+                      label={t('phoneNumber')}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      error={!!errors.phone}
+                      helperText={errors.phone}
+                      fullWidth
+                      autoComplete="tel"
+                      slotProps={{
+                        htmlInput: { inputMode: 'tel' },
+                        input: {
+                          startAdornment: (
+                            <InputAdornment position="start">
+                              <PhoneOutlinedIcon sx={{ color: 'custom.brandMoss' }} />
+                            </InputAdornment>
+                          ),
+                        },
+                      }}
+                    />
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ pt: 0.5 }}>
+                      <Button type="submit" variant="contained" color="secondary" size="large" fullWidth>
+                        {t('confirmOrder')}
+                      </Button>
+                      <Button component={RouterLink} to="/cart" variant="outlined" size="large" fullWidth>
+                        {t('backToCartBtn')}
+                      </Button>
+                    </Stack>
                   </Stack>
-                </Stack>
+                </Box>
+              </CardContent>
+            </Card>
+
+            {/* تنبيه النسخة التجريبية */}
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 1.75,
+                alignItems: 'flex-start',
+                border: '1.5px dashed',
+                borderColor: 'custom.accent',
+                borderRadius: '22px',
+                bgcolor: 'custom.accentSoft',
+                px: 3,
+                py: 2.5,
+              }}
+            >
+              <InfoOutlinedIcon sx={{ color: 'custom.accentStrong', fontSize: 24, flexShrink: 0, mt: 0.25 }} />
+              <Box>
+                <Typography variant="body2" sx={{ fontWeight: 800, mb: 0.25 }}>
+                  {t('demoNoticeTitle')}
+                </Typography>
+                <Typography variant="body2" color="textSecondary">
+                  {t('demoNoticeText')}
+                </Typography>
               </Box>
-            </CardContent>
-          </Card>
+            </Box>
+          </Stack>
         </Reveal>
 
-        <Reveal delay={0.15}>
-          <Card sx={{ height: 'fit-content' }}>
-            <CardContent>
-              <Typography variant="h4" component="h2" sx={{ mb: 3 }}>{t('orderSummaryCheckout')}</Typography>
+        <Reveal delay={0.12}>
+          <Card
+            sx={{
+              position: { md: 'sticky' },
+              top: { md: 104 },
+              bgcolor: 'custom.brandSubtle',
+              borderColor: 'custom.sand',
+            }}
+          >
+            <CardContent sx={{ p: { xs: 3, md: 3.5 } }}>
+              <Typography variant="h4" component="h2" sx={{ mb: 2.5 }}>
+                {t('orderSummaryCheckout')}
+              </Typography>
 
-              <Stack spacing={1.5} sx={{ mb: 3 }}>
+              <Stack spacing={1.75} sx={{ mb: 3 }}>
                 {items.map(({ key, product, sizeOption, extraOptions, quantity, lineTotal }) => (
-                  <Stack key={key} direction="row" sx={{ justifyContent: 'space-between' }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {product.name[lang]}
+                  <Stack key={key} direction="row" spacing={2} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <Typography variant="body2" color="textSecondary">
+                      <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                        {product.name[lang]}
+                      </Box>
                       {(() => {
                         const labels = [sizeOption, ...extraOptions]
                           .filter(Boolean).map((o) => o.name[lang]);
                         return labels.length ? ` (${labels.join('، ')})` : '';
-                      })()} × {quantity}
+                      })()}
+                      {` × ${quantity}`}
                     </Typography>
-                    <Typography variant="body2">{formatPrice(lineTotal, lang)}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      {formatPrice(lineTotal, lang)}
+                    </Typography>
                   </Stack>
                 ))}
               </Stack>
 
-              <Divider sx={{ mb: 2 }} />
+              <Box aria-hidden="true" sx={{ borderTop: '1.5px dashed', borderColor: 'custom.sandDeep', mb: 3 }} />
 
-              <Box sx={{ mb: 2 }}>
+              {/* كود الخصم */}
+              <Box sx={{ mb: 3 }}>
                 {!appliedPromo ? (
-                  <Stack direction="row" spacing={1}>
+                  <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
                     <TextField
                       value={promoInput}
                       onChange={(e) => setPromoInput(e.target.value)}
                       placeholder={t('promoPlaceholder')}
-                      size="small"
                       fullWidth
-                      slotProps={{ htmlInput: { 'aria-label': t('promoPlaceholder') } }}
+                      slotProps={{
+                        htmlInput: { 'aria-label': t('promoPlaceholder') },
+                        input: {
+                          startAdornment: (
+                            <InputAdornment position="start">
+                              <LocalOfferOutlinedIcon sx={{ color: 'custom.accentStrong' }} />
+                            </InputAdornment>
+                          ),
+                        },
+                      }}
+                      sx={{ '& .MuiOutlinedInput-root': { backgroundColor: 'background.paper' } }}
                     />
-                    <Button variant="outlined" onClick={handleApplyPromo} disabled={!promoInput.trim()} sx={{ flexShrink: 0 }}>
+                    <Button
+                      variant="outlined"
+                      onClick={handleApplyPromo}
+                      disabled={!promoInput.trim()}
+                      sx={{ flexShrink: 0, bgcolor: 'background.paper', minWidth: { sm: 110 } }}
+                    >
                       {t('promoApply')}
                     </Button>
                   </Stack>
                 ) : (
-                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center', bgcolor: 'custom.brandSoft', p: 1.5, borderRadius: 2 }}>
-                    <LocalOfferIcon color="primary" fontSize="small" />
-                    <Typography variant="body2" sx={{ flex: 1, fontWeight: 600 }}>
+                  <Stack
+                    direction="row"
+                    spacing={1.25}
+                    sx={{
+                      alignItems: 'center',
+                      bgcolor: 'custom.brandSoft',
+                      border: '1.5px dashed',
+                      borderColor: 'primary.main',
+                      px: 2,
+                      py: 1.25,
+                      borderRadius: '18px',
+                    }}
+                  >
+                    <LocalOfferOutlinedIcon color="primary" />
+                    <Typography variant="body2" sx={{ flex: 1, fontWeight: 800 }}>
                       {t('promoAppliedLabel', appliedPromo, PROMO_PERCENT)}
                     </Typography>
-                    <IconButton size="small" onClick={handleRemovePromo} aria-label={t('promoRemove')}>
+                    <IconButton onClick={handleRemovePromo} aria-label={t('promoRemove')}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </Stack>
                 )}
               </Box>
 
-              <Divider sx={{ mb: 2 }} />
+              <Box aria-hidden="true" sx={{ borderTop: '1.5px dashed', borderColor: 'custom.sandDeep', mb: 3 }} />
 
-              <Stack spacing={1.5}>
+              <Stack spacing={1.75}>
                 <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">{t('subtotal')}</Typography>
-                  <Typography variant="body2">{formatPrice(totalPrice, lang)}</Typography>
+                  <Typography variant="body2" color="textSecondary">{t('subtotal')}</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{formatPrice(totalPrice, lang)}</Typography>
                 </Stack>
                 <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">{t('deliveryFee')}</Typography>
-                  <Typography variant="body2" color={delivery === 0 ? 'success.main' : 'inherit'}>
+                  <Typography variant="body2" color="textSecondary">{t('deliveryFee')}</Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{ fontWeight: 700, color: delivery === 0 ? 'success.main' : 'text.primary' }}
+                  >
                     {delivery === 0 ? t('deliveryFree') : formatPrice(delivery, lang)}
                   </Typography>
                 </Stack>
                 {discount > 0 && (
                   <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                    <Typography variant="body2" color="success.main">{t('discount')}</Typography>
-                    <Typography variant="body2" color="success.main">−{formatPrice(discount, lang)}</Typography>
+                    <Typography variant="body2" sx={{ color: 'success.main', fontWeight: 700 }}>{t('discount')}</Typography>
+                    <Typography variant="body2" sx={{ color: 'success.main', fontWeight: 700 }}>
+                      −{formatPrice(discount, lang)}
+                    </Typography>
                   </Stack>
                 )}
-                <Divider />
-                <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
+                <Box aria-hidden="true" sx={{ borderTop: '1.5px dashed', borderColor: 'custom.sandDeep' }} />
+                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <Typography variant="h5">{t('total')}</Typography>
-                  <Typography variant="h5" color="primary.main">{formatPrice(grandTotal, lang)}</Typography>
+                  <Typography sx={{ fontSize: '27px', fontWeight: 800, color: 'primary.main' }}>
+                    {formatPrice(grandTotal, lang)}
+                  </Typography>
                 </Stack>
                 {totalPrice < FREE_DELIVERY_THRESHOLD && (
-                  <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-                    {t('freeDeliveryHint', formatPrice(FREE_DELIVERY_THRESHOLD - totalPrice, lang))}
-                  </Typography>
+                  <Box sx={{ pt: 0.5 }}>
+                    <LinearProgress
+                      variant="determinate"
+                      value={freeDeliveryProgress}
+                      aria-label={t('freeDeliveryHint', formatPrice(FREE_DELIVERY_THRESHOLD - totalPrice, lang))}
+                      sx={{ mb: 1.25 }}
+                    />
+                    <Typography variant="caption" color="textSecondary" sx={{ display: 'block', textAlign: 'center', fontWeight: 600 }}>
+                      {t('freeDeliveryHint', formatPrice(FREE_DELIVERY_THRESHOLD - totalPrice, lang))}
+                    </Typography>
+                  </Box>
                 )}
               </Stack>
             </CardContent>

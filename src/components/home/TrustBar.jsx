@@ -1,64 +1,70 @@
 // src/components/home/TrustBar.jsx
+// شريط قيم صادقة: تجربة تجريبية، أسعار واضحة، أطباق أصيلة، بحث وتصفية.
+// الأيقونات مطابقة للنصوص الحالية (لا توصيل/دفع/دعم).
 import { Box, Container, Stack, Typography } from '@mui/material';
-import { motion } from 'framer-motion';
-import LocalShippingIcon from '@mui/icons-material/LocalShipping';
-import SecurityIcon from '@mui/icons-material/Security';
-import FreshIcon from '@mui/icons-material/LocalFlorist';
-import SupportAgentIcon from '@mui/icons-material/SupportAgent';
+import TouchAppOutlinedIcon from '@mui/icons-material/TouchAppOutlined';
+import PriceCheckOutlinedIcon from '@mui/icons-material/PriceCheckOutlined';
+import RestaurantOutlinedIcon from '@mui/icons-material/RestaurantOutlined';
+import ManageSearchOutlinedIcon from '@mui/icons-material/ManageSearchOutlined';
 import { useAppSettings } from '../../context/AppSettingsContext';
-
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+import Reveal from '../common/Reveal';
 
 export default function TrustBar() {
   const { t } = useAppSettings();
 
   const items = [
-    { icon: LocalShippingIcon, title: t('trustDelivery'), desc: t('trustDeliveryDesc') },
-    { icon: SecurityIcon, title: t('trustSecure'), desc: t('trustSecureDesc') },
-    { icon: FreshIcon, title: t('trustFresh'), desc: t('trustFreshDesc') },
-    { icon: SupportAgentIcon, title: t('trustSupport'), desc: t('trustSupportDesc') },
+    { icon: TouchAppOutlinedIcon, title: t('trustDelivery'), desc: t('trustDeliveryDesc') },
+    { icon: PriceCheckOutlinedIcon, title: t('trustSecure'), desc: t('trustSecureDesc') },
+    { icon: RestaurantOutlinedIcon, title: t('trustFresh'), desc: t('trustFreshDesc') },
+    { icon: ManageSearchOutlinedIcon, title: t('trustSupport'), desc: t('trustSupportDesc') },
   ];
 
   return (
-    <Box sx={{ bgcolor: 'custom.brandSoft', borderBlock: '1px solid', borderColor: 'custom.border' }}>
-      <Container maxWidth="lg" sx={{ py: 4 }}>
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, margin: '-60px' }}
+    <Container maxWidth="lg" sx={{ pt: { xs: 2, md: 3 }, pb: { xs: 1, md: 2 } }}>
+      <Reveal>
+        <Box
+          sx={{
+            borderRadius: { xs: '24px', md: '30px' },
+            bgcolor: 'custom.sandSoft',
+            border: '1px solid',
+            borderColor: 'custom.border',
+            px: { xs: 2.5, md: 4 },
+            py: { xs: 3, md: 3.5 },
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' },
+            gap: { xs: 2.5, md: 3 },
+          }}
         >
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={{ xs: 3, sm: 4 }}
-            sx={{ flexWrap: 'wrap', justifyContent: 'space-around', alignItems: 'center' }}
-          >
-            {items.map((it) => (
-              <motion.div key={it.title} variants={item}>
-                <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flex: '1 1 200px' }}>
-                  <it.icon sx={{ fontSize: 32, color: 'primary.main' }} />
-                  <Box>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{it.title}</Typography>
-                    <Typography variant="caption" color="text.secondary">{it.desc}</Typography>
-                  </Box>
-                </Stack>
-              </motion.div>
-            ))}
-          </Stack>
-        </motion.div>
-      </Container>
-    </Box>
+          {items.map((it) => (
+            <Stack key={it.title} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+              <Box
+                sx={{
+                  width: 52,
+                  height: 58,
+                  flexShrink: 0,
+                  borderRadius: '999px 999px 14px 14px',
+                  bgcolor: 'background.paper',
+                  border: '1.5px solid',
+                  borderColor: 'custom.sand',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <it.icon sx={{ fontSize: 26, color: 'custom.accentStrong' }} />
+              </Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="body2" sx={{ fontWeight: 800, fontSize: { xs: '13.5px', md: '14.5px' } }}>
+                  {it.title}
+                </Typography>
+                <Typography variant="caption" color="textSecondary">
+                  {it.desc}
+                </Typography>
+              </Box>
+            </Stack>
+          ))}
+        </Box>
+      </Reveal>
+    </Container>
   );
 }

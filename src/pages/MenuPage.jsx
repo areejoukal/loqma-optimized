@@ -1,13 +1,15 @@
 // src/pages/MenuPage.jsx
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Box, Container, Typography } from '@mui/material';
+import { Box, Button, Chip, Container, Stack, Typography } from '@mui/material';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { useAppSettings } from '../context/AppSettingsContext';
 import { products as allProducts } from '../data/products';
 import ProductGrid from '../components/menu/ProductGrid';
 import ProductFilters from '../components/menu/ProductFilters';
 import EmptyState from '../components/common/EmptyState';
 import Reveal from '../components/common/Reveal';
+import PageHeader from '../components/common/PageHeader';
 import SEO from '../components/seo/SEO';
 
 export default function MenuPage() {
@@ -49,56 +51,82 @@ export default function MenuPage() {
     []
   );
 
+  const isFiltering = Boolean(search) || category !== 'all';
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 3.5, md: 5 }, pb: { xs: 7, md: 10 } }}>
       <SEO
-        title={t('menuTitle')}
-        description="قائمة طعام لُقمة — 25 طبقًا عربيًا معاصرًا متاحًا. ابحث، صفّي، وأضف إلى السلة."
+        title={t('metaMenuTitle')}
+        description={t('metaMenuDescription')}
         path="/menu"
       />
 
       <Reveal>
-        <Typography variant="h1" component="h1" sx={{ mb: 1 }}>{t('menuTitle')}</Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-          {t('menuSubtitle')}
-        </Typography>
+        <PageHeader
+          eyebrow={t('heroEyebrow')}
+          title={t('menuTitle')}
+          subtitle={t('menuSubtitle')}
+          sx={{ mb: { xs: 3, md: 4 } }}
+        >
+          <Chip
+            label={t('productsCount', totalAvailable)}
+            color="primary"
+            sx={{ mt: 2.5, fontWeight: 800, height: 36 }}
+          />
+        </PageHeader>
       </Reveal>
 
-      <Reveal delay={0.1}>
+      {/* بحث وتصفية لاصقة أسفل شريط التنقل */}
+      <Box
+        sx={{
+          position: 'sticky',
+          top: { xs: 72, md: 88 },
+          zIndex: 20,
+          borderRadius: { xs: '22px', md: '26px' },
+          border: '1px solid',
+          borderColor: 'custom.border',
+          bgcolor: 'custom.navGlass',
+          backdropFilter: 'blur(14px) saturate(1.2)',
+          WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
+          boxShadow: '0 12px 32px rgba(53,69,47,0.10)',
+          p: { xs: 2, md: 2.5 },
+          mb: 3.5,
+        }}
+      >
         <ProductFilters
           search={search}
           onSearch={setSearch}
           category={category}
           onCategory={handleCategoryChange}
         />
-      </Reveal>
+      </Box>
 
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
-        <Typography variant="body2" color="text.secondary">
-          {search || category !== 'all'
+      <Stack
+        direction="row"
+        sx={{
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 1,
+        }}
+      >
+        <Typography variant="body2" color="textSecondary" aria-live="polite" sx={{ fontWeight: 600 }}>
+          {isFiltering
             ? t('showingResults', filtered.length, totalAvailable)
             : t('productsCount', filtered.length)}
         </Typography>
-        {(search || category !== 'all') && (
-          <Typography
-            variant="body2"
-            component="button"
+        {isFiltering && (
+          <Button
+            variant="text"
+            size="small"
+            startIcon={<RestartAltIcon />}
             onClick={handleReset}
-            sx={{
-              background: 'none',
-              border: 'none',
-              color: 'primary.main',
-              cursor: 'pointer',
-              fontWeight: 600,
-              textDecoration: 'underline',
-              fontFamily: 'inherit',
-              fontSize: 'inherit',
-            }}
           >
             {t('resetFilters')}
-          </Typography>
+          </Button>
         )}
-      </Box>
+      </Stack>
 
       {filtered.length === 0 ? (
         <EmptyState

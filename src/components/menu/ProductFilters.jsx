@@ -1,21 +1,10 @@
 // src/components/menu/ProductFilters.jsx
-import { Chip, Stack, TextField, InputAdornment, IconButton } from '@mui/material';
-import { motion } from 'framer-motion';
+import { Box, Chip, Stack, TextField, InputAdornment, IconButton } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import ClearIcon from '@mui/icons-material/Clear';
 
 import { useAppSettings } from '../../context/AppSettingsContext';
 import { categories } from '../../data/categories';
-
-const chipVariants = {
-  hidden: { opacity: 0, scale: 0.8, y: 10 },
-  visible: (i) => ({
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { delay: i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] },
-  }),
-};
 
 export default function ProductFilters({ search, onSearch, category, onCategory }) {
   const { t } = useAppSettings();
@@ -26,70 +15,77 @@ export default function ProductFilters({ search, onSearch, category, onCategory 
   ];
 
   return (
-    <Stack spacing={2} sx={{ mb: 4 }}>
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <TextField
-          value={search}
-          onChange={(e) => onSearch(e.target.value)}
-          placeholder={t('searchPlaceholder')}
-          fullWidth
-          slotProps={{
-            htmlInput: { 'aria-label': t('searchAriaLabel') },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <motion.div
-                    animate={{ rotate: search ? [0, -10, 10, 0] : 0 }}
-                    transition={{ duration: 0.4 }}
-                  >
-                    <SearchIcon />
-                  </motion.div>
-                </InputAdornment>
-              ),
-              endAdornment: search ? (
-                <InputAdornment position="end">
-                  <IconButton size="small" onClick={() => onSearch('')} aria-label={t('clearSearch')}>
-                    <ClearIcon fontSize="small" />
-                  </IconButton>
-                </InputAdornment>
-              ) : null,
-            },
-          }}
-        />
-      </motion.div>
+    <Stack spacing={2}>
+      <TextField
+        value={search}
+        onChange={(e) => onSearch(e.target.value)}
+        placeholder={t('searchPlaceholder')}
+        fullWidth
+        slotProps={{
+          htmlInput: { 'aria-label': t('searchAriaLabel') },
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon sx={{ color: 'custom.brandMoss' }} />
+              </InputAdornment>
+            ),
+            endAdornment: search ? (
+              <InputAdornment position="end">
+                <IconButton onClick={() => onSearch('')} aria-label={t('clearSearch')} edge="end">
+                  <ClearIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            ) : null,
+          },
+        }}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            borderRadius: '999px',
+            paddingInlineStart: 1,
+            backgroundColor: 'background.paper',
+          },
+          '& input': { paddingInline: '6px' },
+        }}
+      />
 
-      <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
-        {allChips.map((chip, i) => (
-          <motion.div
-            key={chip.id}
-            custom={i}
-            variants={chipVariants}
-            initial="hidden"
-            animate="visible"
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.95 }}
-          >
+      <Box
+        className="no-scrollbar"
+        sx={{
+          display: 'flex',
+          gap: 1.25,
+          overflowX: 'auto',
+          pb: 0.5,
+          mx: { xs: -0.5, sm: 0 },
+          px: { xs: 0.5, sm: 0 },
+        }}
+      >
+        {allChips.map((chip) => {
+          const selected = category === chip.id;
+          return (
             <Chip
+              key={chip.id}
               label={chip.label}
-              color={category === chip.id ? 'primary' : 'default'}
               onClick={() => onCategory(chip.id)}
-              variant={category === chip.id ? 'filled' : 'outlined'}
-              aria-pressed={category === chip.id}
+              variant={selected ? 'filled' : 'outlined'}
+              color={selected ? 'primary' : 'default'}
+              aria-pressed={selected}
               sx={{
-                transition: 'all 0.3s ease',
-                cursor: 'pointer',
-                fontWeight: category === chip.id ? 700 : 400,
-                borderWidth: category === chip.id ? 2 : 1,
-                boxShadow: category === chip.id ? 3 : 0,
+                flexShrink: 0,
+                minHeight: 46,
+                fontSize: '14.5px',
+                fontWeight: selected ? 800 : 600,
+                paddingInline: 1,
+                boxShadow: selected ? '0 8px 20px rgba(53,69,47,0.25)' : 'none',
+                transition: 'all 0.25s ease',
+                '&:hover': {
+                  backgroundColor: selected ? 'primary.dark' : 'custom.brandSoft',
+                  color: selected ? 'primary.contrastText' : 'primary.main',
+                },
               }}
             />
-          </motion.div>
-        ))}
-      </Stack>
+          );
+        })}
+      </Box>
     </Stack>
   );
 }

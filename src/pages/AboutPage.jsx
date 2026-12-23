@@ -1,131 +1,255 @@
 // src/pages/AboutPage.jsx
-import { Box, Card, CardContent, Container, Typography } from '@mui/material';
-import { motion } from 'framer-motion';
+import { Box, Button, Card, CardContent, Container, Stack, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
+import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import { useAppSettings } from '../context/AppSettingsContext';
+import { products } from '../data/products';
+import { categories } from '../data/categories';
 import SEO from '../components/seo/SEO';
 import Reveal from '../components/common/Reveal';
+import SectionTitle from '../components/common/SectionTitle';
+import { ArchPattern, DotOrnament, Eyebrow } from '../components/common/Ornament';
+
+const CATEGORY_IMAGE_SLUGS = {
+  appetizers: 'hummus',
+  'main-dishes': 'grilled-chicken',
+  desserts: 'kunafa',
+  drinks: 'mint-lemonade',
+};
 
 export default function AboutPage() {
   const { t, lang } = useAppSettings();
+  const shouldReduceMotion = useReducedMotion();
 
+  // أرقام محسوبة من البيانات الفعلية حتى تبقى صادقة دائمًا
+  const availableCount = products.filter((p) => p.available).length;
   const stats = [
-    { num: '25', label: t('aboutStatDishes') },
-    { num: '4', label: t('aboutStatCategories') },
+    { num: String(availableCount), label: t('aboutStatDishes') },
+    { num: String(categories.length), label: t('aboutStatCategories') },
     { num: '100%', label: t('aboutStatFresh') },
     { num: '2026', label: t('aboutStatYear') },
   ];
 
-  const team = [
-    { nameAr: 'أريج', nameEn: 'Areej', roleAr: 'الشيف الرئيسي', roleEn: 'Head Chef' },
-    { nameAr: 'وسام', nameEn: 'Wisam', roleAr: 'مدير الجودة', roleEn: 'Quality Manager' },
-    { nameAr: 'ياسمين', nameEn: 'Yasmeen', roleAr: 'مديرة التجربة', roleEn: 'Experience Manager' },
-  ];
-
   return (
-    <Box>
+    <Box sx={{ pb: { xs: 7, md: 10 } }}>
       <SEO
-        title={t('aboutTitle')}
-        description="قصة لُقمة — مطعم عربي معاصر يجمع بين الأصيل والعصري."
+        title={t('metaAboutTitle')}
+        description={t('metaAboutDescription')}
         path="/about"
       />
 
-      {/* Hero */}
-      <Box sx={{ position: 'relative', py: { xs: 8, md: 12 }, overflow: 'hidden' }}>
+      {/* بطل الصفحة: لوحة صورة مقوّسة داخل الحاوية */}
+      <Container maxWidth="lg" sx={{ pt: { xs: 3.5, md: 5 } }}>
         <Box
-          component="img"
-          src="/images/products/lamb-mansaf-1200.webp"
-          srcSet="/images/products/lamb-mansaf-800.webp 800w, /images/products/lamb-mansaf-1200.webp 1200w"
-          sizes="100vw"
-          alt=""
           sx={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            objectPosition: 'center',
+            position: 'relative',
+            overflow: 'hidden',
+            borderRadius: { xs: '160px 160px 30px 30px', md: '260px 260px 38px 38px' },
+            minHeight: { xs: 440, md: 520 },
+            display: 'flex',
+            alignItems: 'flex-end',
+            bgcolor: 'custom.brandDeep',
+            boxShadow: '0 24px 48px rgba(53,69,47,0.18)',
           }}
-        />
-        <Box sx={{ position: 'absolute', inset: 0, background: 'rgba(23,26,21,0.75)' }} />
-        <Container maxWidth="md" sx={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Box
+            component="img"
+            src="/images/products/lamb-mansaf-1200.webp"
+            srcSet="/images/products/lamb-mansaf-800.webp 800w, /images/products/lamb-mansaf-1200.webp 1200w"
+            sizes="(max-width: 1200px) 100vw, 1200px"
+            alt=""
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+            }}
+          />
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              background:
+                'linear-gradient(to top, rgba(26,36,24,0.92) 0%, rgba(26,36,24,0.45) 55%, rgba(26,36,24,0.18) 100%)',
+            }}
+          />
+          <ArchPattern
+            color="rgba(250,246,238,0.12)"
+            sx={{ width: 340, height: 430, bottom: -250, insetInlineEnd: -100, zIndex: 1 }}
+          />
+          <Box
+            sx={{
+              position: 'relative',
+              zIndex: 2,
+              px: { xs: 3.5, md: 7 },
+              py: { xs: 4.5, md: 6.5 },
+              maxWidth: 720,
+            }}
           >
-            <Typography variant="h1" component="h1" sx={{ color: '#FAF8F2', mb: 2 }}>
-              {t('aboutTitle')}
-            </Typography>
-            <Typography sx={{ color: 'rgba(250,248,242,0.85)', fontSize: '18px', lineHeight: 1.7 }}>
-              {t('aboutSubtitle')}
-            </Typography>
-          </motion.div>
-        </Container>
-      </Box>
+            <motion.div
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0.01 : 0.65, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Eyebrow color="#E8A183" sx={{ mb: 2 }}>{t('heroEyebrow')}</Eyebrow>
+              <Typography variant="h1" component="h1" sx={{ color: '#FAF6EE', mb: 2 }}>
+                {t('aboutTitle')}
+              </Typography>
+              <Typography
+                sx={{
+                  color: 'rgba(250,246,238,0.9)',
+                  fontSize: { xs: '15.5px', md: '18px' },
+                  lineHeight: 1.85,
+                  maxWidth: 560,
+                }}
+              >
+                {t('aboutSubtitle')}
+              </Typography>
+            </motion.div>
+          </Box>
+        </Box>
+      </Container>
 
-      {/* Story + Stats */}
-      <Container maxWidth="md" sx={{ py: { xs: 6, md: 8 } }}>
+      {/* القصة والإحصاءات */}
+      <Container maxWidth="md" sx={{ py: { xs: 6, md: 9 } }}>
         <Reveal>
-          <Typography variant="h2" component="h2" sx={{ mb: 2, textAlign: 'center' }}>
-            {t('aboutStoryTitle')}
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.9, textAlign: 'center', mb: 6 }}>
-            {t('aboutStoryText')}
-          </Typography>
+          <Box sx={{ textAlign: 'center', mb: 6 }}>
+            <SectionTitle title={t('aboutStoryTitle')} align="center" sx={{ mb: 2.5 }} />
+            <Typography variant="subtitle1" color="textSecondary" sx={{ lineHeight: 2 }}>
+              {t('aboutStoryText')}
+            </Typography>
+          </Box>
         </Reveal>
 
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
-            gap: 3,
+            gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
+            gap: { xs: 2, md: 3 },
           }}
         >
           {stats.map((s, i) => (
-            <Reveal key={s.label} delay={0.1 * i}>
-              <Box sx={{ textAlign: 'center', p: 2, bgcolor: 'custom.brandSoft', borderRadius: 3 }}>
-                <Typography variant="h2" sx={{ color: 'primary.main', fontWeight: 700 }}>
+            <Reveal key={s.label} delay={0.08 * i}>
+              <Box
+                sx={{
+                  height: '100%',
+                  textAlign: 'center',
+                  px: 2,
+                  pt: 3.5,
+                  pb: 3,
+                  borderRadius: '999px 999px 24px 24px',
+                  bgcolor: i % 2 === 0 ? 'custom.brandSoft' : 'custom.sandSoft',
+                  border: '1.5px solid',
+                  borderColor: i % 2 === 0 ? 'custom.brandSage' : 'custom.sand',
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontSize: { xs: '30px', md: '38px' },
+                    fontWeight: 800,
+                    color: 'primary.main',
+                    lineHeight: 1.2,
+                    fontFamily: (theme) => theme.typography.h2.fontFamily,
+                  }}
+                >
                   {s.num}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">{s.label}</Typography>
+                <DotOrnament align="center" sx={{ my: 1.25 }} />
+                <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 700 }}>
+                  {s.label}
+                </Typography>
               </Box>
             </Reveal>
           ))}
         </Box>
       </Container>
 
-      {/* Team */}
-      <Box sx={{ bgcolor: 'custom.surfaceSecondary', py: { xs: 6, md: 8 } }}>
-        <Container maxWidth="lg">
+      {/* أقسام القائمة بدل قسم فريق مخترع */}
+      <Box sx={{ bgcolor: 'custom.sandSoft', borderBlock: '1px solid', borderColor: 'custom.border' }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
           <Reveal>
-            <Typography variant="h2" component="h2" sx={{ mb: 4, textAlign: 'center' }}>
-              {t('aboutTeamTitle')}
-            </Typography>
+            <SectionTitle
+              eyebrow={t('brandName')}
+              title={t('categoriesTitle')}
+              subtitle={t('categoriesSubtitle')}
+              align="center"
+            />
           </Reveal>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 3 }}>
-            {team.map((m, i) => (
-              <Reveal key={m.nameEn} delay={0.1 * i}>
-                <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                  <Card>
-                    <CardContent sx={{ textAlign: 'center', py: 4 }}>
-                      <Box
-                        sx={{
-                          width: 80, height: 80, borderRadius: '50%',
-                          bgcolor: 'primary.main', color: '#FFF',
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: 32, fontWeight: 700, mx: 'auto', mb: 2,
-                        }}
-                      >
-                        {(lang === 'ar' ? m.nameAr : m.nameEn).charAt(0)}
-                      </Box>
-                      <Typography variant="h4" component="h3">{lang === 'ar' ? m.nameAr : m.nameEn}</Typography>
-                      <Typography variant="body2" color="text.secondary">{lang === 'ar' ? m.roleAr : m.roleEn}</Typography>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' },
+              gap: { xs: 2.5, md: 3 },
+            }}
+          >
+            {categories.map((cat, i) => (
+              <Reveal key={cat.id} delay={0.08 * i}>
+                <Card
+                  sx={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    '&:hover': {
+                      boxShadow: '0 18px 36px rgba(53,69,47,0.15)',
+                      transform: shouldReduceMotion ? 'none' : 'translateY(-5px)',
+                    },
+                    '&:hover img': { transform: shouldReduceMotion ? 'none' : 'scale(1.06)' },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      m: 1.5,
+                      mb: 0,
+                      borderRadius: '999px 999px 20px 20px',
+                      overflow: 'hidden',
+                      aspectRatio: '4 / 3',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={`/images/products/${CATEGORY_IMAGE_SLUGS[cat.id]}-400.webp`}
+                      srcSet={`/images/products/${CATEGORY_IMAGE_SLUGS[cat.id]}-400.webp 400w, /images/products/${CATEGORY_IMAGE_SLUGS[cat.id]}-800.webp 800w`}
+                      sizes="(max-width: 600px) 100vw, 300px"
+                      alt=""
+                      loading="lazy"
+                      sx={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.6s ease' }}
+                    />
+                  </Box>
+                  <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <Typography variant="h5" component="h3" sx={{ mb: 1 }}>
+                      {t(cat.nameKey)}
+                    </Typography>
+                    <Typography variant="body2" color="textSecondary" sx={{ flex: 1, mb: 2 }}>
+                      {cat.description[lang]}
+                    </Typography>
+                    <Button
+                      component={RouterLink}
+                      to={`/menu?category=${cat.id}`}
+                      variant="outlined"
+                      size="small"
+                      endIcon={lang === 'ar' ? null : <ArrowOutwardIcon />}
+                      startIcon={lang === 'ar' ? <ArrowOutwardIcon sx={{ transform: 'scaleX(-1)' }} /> : null}
+                      sx={{ alignSelf: 'flex-start' }}
+                    >
+                      {t('exploreMenu')}
+                    </Button>
+                  </CardContent>
+                </Card>
               </Reveal>
             ))}
           </Box>
+
+          <Reveal delay={0.15}>
+            <Stack sx={{ alignItems: 'center', mt: 5 }}>
+              <Button component={RouterLink} to="/menu" variant="contained" color="secondary" size="large">
+                {t('viewAllMenu')}
+              </Button>
+            </Stack>
+          </Reveal>
         </Container>
       </Box>
     </Box>

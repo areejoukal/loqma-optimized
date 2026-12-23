@@ -1,12 +1,16 @@
 // src/pages/ProductDetailsPage.jsx
 import { useState } from 'react';
 import { useParams, Link as RouterLink, useNavigate } from 'react-router-dom';
-import { Box, Button, Checkbox, Chip, Container, Divider, FormControl, FormControlLabel, FormGroup, Radio, RadioGroup, Stack, Typography } from '@mui/material';
-import { motion } from 'framer-motion';
+import {
+  Box, Button, Checkbox, Chip, Container, FormControl, FormControlLabel,
+  FormGroup, Radio, RadioGroup, Stack, Typography,
+} from '@mui/material';
+import { motion, useReducedMotion } from 'framer-motion';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
 import { useAppSettings } from '../context/AppSettingsContext';
 import { useCart } from '../context/CartContext';
@@ -24,7 +28,9 @@ import EmptyState from '../components/common/EmptyState';
 import ProductGrid from '../components/menu/ProductGrid';
 import SEO from '../components/seo/SEO';
 import Reveal from '../components/common/Reveal';
-import { productSchema } from '../utils/structuredData';
+import SectionTitle from '../components/common/SectionTitle';
+import { DotOrnament } from '../components/common/Ornament';
+import { breadcrumbSchema, productSchema } from '../utils/structuredData';
 
 const COMPLEMENTARY = {
   appetizers: ['main-dishes', 'drinks'],
@@ -33,14 +39,35 @@ const COMPLEMENTARY = {
   drinks: ['desserts'],
 };
 
+// بطاقة اختيار (حجم/إضافة): حدّ واضح وحالة مختارة مميزة
+function optionCardSx(selected) {
+  return {
+    m: 0,
+    width: '100%',
+    minHeight: 58,
+    px: 1.5,
+    py: 0.75,
+    borderRadius: '18px',
+    border: '1.5px solid',
+    borderColor: selected ? 'primary.main' : 'custom.border',
+    bgcolor: selected ? 'custom.brandSoft' : 'background.paper',
+    boxShadow: selected ? '0 8px 20px rgba(53,69,47,0.12)' : 'none',
+    transition: 'all 0.22s ease',
+    cursor: 'pointer',
+    '&:hover': { borderColor: 'custom.brandMoss' },
+    '& .MuiFormControlLabel-label': { flex: 1, minWidth: 0 },
+  };
+}
+
 export default function ProductDetailsPage() {
   const { slug } = useParams();
-  const { t, lang } = useAppSettings();
+  const { t, lang, isRtl } = useAppSettings();
   const { addItem } = useCart();
   const { showToast } = useToast();
   const { isWishlisted, toggle: toggleWish } = useWishlist();
   const { openDrawer } = useCartDrawer();
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const product = getProductBySlug(slug);
   const sizeOptions = product ? getSizeOptions(product) : [];
@@ -71,8 +98,8 @@ export default function ProductDetailsPage() {
 
   if (!product) {
     return (
-      <Container maxWidth="lg">
-        <SEO title={t('productNotFound')} description="الصنف غير موجود." path={`/menu/${slug}`} />
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <SEO title={t('metaProductNotFoundTitle')} description={t('metaProductNotFoundDescription')} path={`/menu/${slug}`} noindex />
         <EmptyState
           title={t('productNotFound')}
           text={t('productNotFoundText')}
@@ -93,170 +120,298 @@ export default function ProductDetailsPage() {
     setTimeout(() => openDrawer(), 250);
   };
 
+  const fade = (delay = 0) => ({
+    initial: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 22 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: shouldReduceMotion ? 0.01 : 0.55, delay, ease: [0.22, 1, 0.36, 1] },
+  });
+
   return (
-    <Container maxWidth="lg" sx={{ py: 4, pb: { xs: 12, md: 4 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 3.5, md: 5 }, pb: { xs: 15, md: 9 } }}>
       <SEO
         title={product.name[lang]}
-        description={product.description[lang]}
+        description={t('metaProductDescription', product.name[lang], product.description[lang])}
         path={`/menu/${product.slug}`}
         image={`${SITE_URL}/images/products/${product.slug}-1200.webp`}
+        imageAlt={product.alt[lang]}
         type="product"
-        jsonLd={productSchema(product, lang)}
+        jsonLd={[
+          productSchema(product, lang),
+          breadcrumbSchema([
+            { name: t('navHome'), path: '/' },
+            { name: t('navMenu'), path: '/menu' },
+            { name: product.name[lang], path: `/menu/${product.slug}` },
+          ]),
+        ]}
       />
 
-      <Button component={RouterLink} to="/menu" startIcon={<ArrowBackIcon />} sx={{ mb: 3 }}>
+      <Button
+        component={RouterLink}
+        to="/menu"
+        variant="outlined"
+        startIcon={<ArrowBackIcon sx={{ transform: isRtl ? 'scaleX(-1)' : undefined }} />}
+        sx={{ mb: { xs: 3, md: 4 }, bgcolor: 'background.paper' }}
+      >
         {t('backToMenu')}
       </Button>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 3, md: 6 } }}>
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-        >
-          <Box
-            component="img"
-            src={product.image}
-            srcSet={productImageSrcSet(product)}
-            sizes="(max-width: 900px) 100vw, 600px"
-            alt={product.alt[lang]}
-            sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 3 }}
-          />
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
+          gap: { xs: 3.5, md: 6 },
+          alignItems: 'start',
+        }}
+      >
+        {/* الصورة بقوس كبير، لاصقة على سطح المكتب */}
+        <motion.div {...fade(0)}>
+          <Box sx={{ position: { md: 'sticky' }, top: { md: 104 } }}>
+            <Box
+              sx={{
+                position: 'relative',
+                borderRadius: { xs: '160px 160px 28px 28px', md: '230px 230px 34px 34px' },
+                overflow: 'hidden',
+                border: '1px solid',
+                borderColor: 'custom.border',
+                boxShadow: '0 24px 48px rgba(53,69,47,0.16)',
+                bgcolor: 'custom.sandSoft',
+              }}
+            >
+              <Box
+                component="img"
+                src={product.image}
+                srcSet={productImageSrcSet(product)}
+                sizes="(max-width: 900px) 100vw, 600px"
+                alt={product.alt[lang]}
+                sx={{
+                  width: '100%',
+                  aspectRatio: { xs: '4 / 3.2', md: '4 / 4.4' },
+                  objectFit: 'cover',
+                  filter: product.available ? 'none' : 'grayscale(0.55)',
+                }}
+              />
+              <Box
+                aria-hidden="true"
+                sx={{
+                  position: 'absolute',
+                  inset: 14,
+                  border: '1.5px solid rgba(250,246,238,0.5)',
+                  borderRadius: { xs: '150px 150px 20px 20px', md: '215px 215px 26px 26px' },
+                  pointerEvents: 'none',
+                }}
+              />
+              {product.isPopular && product.available && (
+                <Chip
+                  label={t('popular')}
+                  color="secondary"
+                  sx={{
+                    position: 'absolute',
+                    bottom: 20,
+                    insetInlineStart: 20,
+                    fontWeight: 800,
+                    height: 36,
+                    boxShadow: '0 8px 20px rgba(158,77,53,0.4)',
+                  }}
+                />
+              )}
+            </Box>
+          </Box>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
-        >
+        <motion.div {...fade(0.1)}>
           <Box>
-            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
-              {product.isPopular && <Chip label={t('popular')} color="primary" size="small" />}
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
               <Chip
                 label={product.available ? t('available') : t('outOfStock')}
                 color={product.available ? 'success' : 'error'}
-                size="small"
+                variant="outlined"
+                sx={{ fontWeight: 800, height: 34 }}
               />
-            </Stack>
-
-            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-              <Typography variant="h1" component="h1" sx={{ fontSize: { xs: '28px', md: '40px' } }}>
-                {product.name[lang]}
-              </Typography>
               <Button
                 onClick={() => toggleWish(product.id)}
-                startIcon={wished ? <FavoriteIcon color="error" /> : <FavoriteBorderIcon />}
+                aria-pressed={wished}
+                startIcon={wished ? <FavoriteIcon sx={{ color: '#B42318' }} /> : <FavoriteBorderIcon />}
+                variant="outlined"
                 size="small"
-                sx={{ flexShrink: 0 }}
+                sx={{
+                  bgcolor: wished ? 'custom.accentSoft' : 'background.paper',
+                  borderColor: wished ? 'custom.accent' : 'custom.border',
+                  color: wished ? 'custom.accentStrong' : 'text.secondary',
+                }}
               >
                 {wished ? t('removeFromWishlist') : t('addToWishlist')}
               </Button>
             </Stack>
 
-            <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
+            <Typography variant="h1" component="h1" sx={{ mb: 1.5 }}>
+              {product.name[lang]}
+            </Typography>
+            <DotOrnament sx={{ mb: 2.5 }} />
+            <Typography variant="subtitle1" color="textSecondary" sx={{ mb: 3.5, maxWidth: 560 }}>
               {product.description[lang]}
             </Typography>
 
-            <Typography sx={{ fontSize: '32px', fontWeight: 700, color: 'primary.main', mb: 3 }}>
-              {formatPrice(currentPrice, lang)}
-            </Typography>
+            {/* السعر الحالي في لوحة رملية */}
+            <Stack
+              direction="row"
+              sx={{
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+                bgcolor: 'custom.sandSoft',
+                border: '1px solid',
+                borderColor: 'custom.sand',
+                borderRadius: '22px',
+                px: 3,
+                py: 2,
+                mb: 4,
+              }}
+            >
+              <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 700 }}>
+                {t('price')}
+              </Typography>
+              <Typography
+                aria-live="polite"
+                sx={{ fontSize: { xs: '30px', md: '36px' }, fontWeight: 800, color: 'primary.main', lineHeight: 1.2 }}
+              >
+                {formatPrice(currentPrice, lang)}
+              </Typography>
+            </Stack>
 
             {sizeOptions.length > 0 && (
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>{t('selectSize')}</Typography>
-                <FormControl>
-                  <RadioGroup value={selectedSize ?? ''} onChange={(e) => setSelectedSize(e.target.value)}>
-                    {sizeOptions.map((opt) => (
-                      <FormControlLabel
-                        key={opt.id}
-                        value={opt.id}
-                        control={<Radio />}
-                        label={
-                          <Stack direction="row" spacing={1}>
-                            <Typography>{opt.name[lang]}</Typography>
-                            {opt.priceDelta > 0 && (
-                              <Typography color="primary.main" sx={{ fontWeight: 600 }}>
-                                +{formatPrice(opt.priceDelta, lang)}
-                              </Typography>
-                            )}
-                          </Stack>
-                        }
-                      />
-                    ))}
+              <Box sx={{ mb: 3.5 }}>
+                <Typography variant="h5" component="h2" sx={{ mb: 1.75 }}>{t('selectSize')}</Typography>
+                <FormControl sx={{ width: '100%' }}>
+                  <RadioGroup
+                    value={selectedSize ?? ''}
+                    onChange={(e) => setSelectedSize(e.target.value)}
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+                      gap: 1.5,
+                    }}
+                  >
+                    {sizeOptions.map((opt) => {
+                      const selected = selectedSize === opt.id;
+                      return (
+                        <FormControlLabel
+                          key={opt.id}
+                          value={opt.id}
+                          control={<Radio />}
+                          sx={optionCardSx(selected)}
+                          label={(
+                            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                              <Typography sx={{ fontWeight: selected ? 800 : 600 }}>{opt.name[lang]}</Typography>
+                              {opt.priceDelta > 0 && (
+                                <Typography sx={{ color: 'custom.accentStrong', fontWeight: 800, whiteSpace: 'nowrap' }}>
+                                  +{formatPrice(opt.priceDelta, lang)}
+                                </Typography>
+                              )}
+                              {selected && <CheckCircleIcon sx={{ color: 'primary.main', fontSize: 20 }} />}
+                            </Stack>
+                          )}
+                        />
+                      );
+                    })}
                   </RadioGroup>
                 </FormControl>
               </Box>
             )}
 
             {extraOptions.length > 0 && (
-              <Box sx={{ mb: 3 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>{t('selectExtras')}</Typography>
-                <FormGroup>
-                  {extraOptions.map((opt) => (
-                    <FormControlLabel
-                      key={opt.id}
-                      control={(
-                        <Checkbox
-                          checked={selectedExtras.includes(opt.id)}
-                          onChange={() => toggleExtra(opt.id)}
-                        />
-                      )}
-                      label={
-                        <Stack direction="row" spacing={1}>
-                          <Typography>{opt.name[lang]}</Typography>
-                          {opt.priceDelta > 0 && (
-                            <Typography color="primary.main" sx={{ fontWeight: 600 }}>
-                              +{formatPrice(opt.priceDelta, lang)}
-                            </Typography>
-                          )}
-                        </Stack>
-                      }
-                    />
-                  ))}
+              <Box sx={{ mb: 3.5 }}>
+                <Typography variant="h5" component="h2" sx={{ mb: 1.75 }}>{t('selectExtras')}</Typography>
+                <FormGroup
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+                    gap: 1.5,
+                  }}
+                >
+                  {extraOptions.map((opt) => {
+                    const selected = selectedExtras.includes(opt.id);
+                    return (
+                      <FormControlLabel
+                        key={opt.id}
+                        sx={optionCardSx(selected)}
+                        control={(
+                          <Checkbox
+                            checked={selected}
+                            onChange={() => toggleExtra(opt.id)}
+                          />
+                        )}
+                        label={(
+                          <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+                            <Typography sx={{ fontWeight: selected ? 800 : 600 }}>{opt.name[lang]}</Typography>
+                            {opt.priceDelta > 0 && (
+                              <Typography sx={{ color: 'custom.accentStrong', fontWeight: 800, whiteSpace: 'nowrap' }}>
+                                +{formatPrice(opt.priceDelta, lang)}
+                              </Typography>
+                            )}
+                          </Stack>
+                        )}
+                      />
+                    );
+                  })}
                 </FormGroup>
               </Box>
             )}
 
-            <Divider sx={{ mb: 3 }} />
+            <Box aria-hidden="true" sx={{ borderTop: '1.5px dashed', borderColor: 'custom.sand', mb: 3.5 }} />
 
             {product.available ? (
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
-                <Typography variant="body2" color="text.secondary">{t('selectQuantity')}</Typography>
-                <QuantityControl
-                  value={qty}
-                  onIncrement={() => setQty((q) => Math.min(99, q + 1))}
-                  onDecrement={() => setQty((q) => Math.max(1, q - 1))}
-                />
-                <Button variant="contained" size="large" startIcon={<AddShoppingCartIcon />} onClick={handleAdd}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                sx={{ alignItems: { sm: 'center' } }}
+              >
+                <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                  <Typography variant="body2" color="textSecondary" sx={{ fontWeight: 700 }}>
+                    {t('selectQuantity')}
+                  </Typography>
+                  <QuantityControl
+                    value={qty}
+                    onIncrement={() => setQty((q) => Math.min(99, q + 1))}
+                    onDecrement={() => setQty((q) => Math.max(1, q - 1))}
+                  />
+                </Stack>
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  size="large"
+                  startIcon={<AddShoppingCartIcon />}
+                  onClick={handleAdd}
+                  sx={{ flex: { sm: 1 }, minWidth: { sm: 220 } }}
+                >
                   {t('addToCart')}
                 </Button>
               </Stack>
             ) : (
-              <Chip label={t('outOfStock')} color="error" />
+              <Chip label={t('outOfStock')} color="error" sx={{ height: 40, fontWeight: 800 }} />
             )}
           </Box>
         </motion.div>
       </Box>
 
       {crossSell.length > 0 && (
-        <Box sx={{ mt: 8 }}>
+        <Box sx={{ mt: { xs: 8, md: 11 } }}>
           <Reveal>
-            <Typography variant="h3" component="h2" sx={{ mb: 1 }}>{t('crossSellTitle')}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>{t('crossSellSubtitle')}</Typography>
+            <SectionTitle title={t('crossSellTitle')} subtitle={t('crossSellSubtitle')} />
           </Reveal>
           <ProductGrid products={crossSell} />
         </Box>
       )}
 
       {related.length > 0 && (
-        <Box sx={{ mt: 8 }}>
+        <Box sx={{ mt: { xs: 8, md: 11 } }}>
           <Reveal>
-            <Typography variant="h3" component="h2" sx={{ mb: 3 }}>{t('relatedProducts')}</Typography>
+            <SectionTitle title={t('relatedProducts')} />
           </Reveal>
           <ProductGrid products={related} />
         </Box>
       )}
 
+      {/* شريط إضافة لاصق على الجوال */}
       {product.available && (
         <Box
           sx={{
@@ -264,19 +419,38 @@ export default function ProductDetailsPage() {
             position: 'fixed',
             bottom: 0,
             insetInline: 0,
-            bgcolor: 'background.paper',
+            zIndex: 30,
+            bgcolor: 'custom.navGlass',
+            backdropFilter: 'blur(14px) saturate(1.2)',
+            WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
             borderTop: '1px solid',
             borderColor: 'custom.border',
-            p: 2,
-            zIndex: 10,
+            borderStartStartRadius: 24,
+            borderStartEndRadius: 24,
+            boxShadow: '0 -12px 32px rgba(53,69,47,0.16)',
+            px: 2.5,
+            pt: 2,
+            pb: 'calc(16px + env(safe-area-inset-bottom))',
             gap: 2,
             alignItems: 'center',
           }}
         >
-          <Typography sx={{ fontWeight: 700, color: 'primary.main', fontSize: '18px' }}>
-            {formatPrice(currentPrice * qty, lang)}
-          </Typography>
-          <Button variant="contained" fullWidth startIcon={<AddShoppingCartIcon />} onClick={handleAdd}>
+          <Box sx={{ flexShrink: 0 }}>
+            <Typography variant="caption" color="textSecondary" sx={{ display: 'block', lineHeight: 1.3 }}>
+              {t('total')}
+            </Typography>
+            <Typography sx={{ fontWeight: 800, color: 'primary.main', fontSize: '20px', lineHeight: 1.3 }}>
+              {formatPrice(currentPrice * qty, lang)}
+            </Typography>
+          </Box>
+          <Button
+            variant="contained"
+            color="secondary"
+            size="large"
+            fullWidth
+            startIcon={<AddShoppingCartIcon />}
+            onClick={handleAdd}
+          >
             {t('addToCart')}
           </Button>
         </Box>

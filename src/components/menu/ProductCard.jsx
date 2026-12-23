@@ -4,9 +4,9 @@ import { Box, Button, Card, CardContent, Chip, IconButton, Stack, Typography } f
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { Link as RouterLink } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 import { useAppSettings } from '../../context/AppSettingsContext';
 import { useCart } from '../../context/CartContext';
@@ -27,7 +27,7 @@ function highlight(text, query) {
       <Box
         key={i}
         component="mark"
-        sx={{ bgcolor: 'secondary.main', color: '#FFF', borderRadius: 0.5, px: 0.25 }}
+        sx={{ bgcolor: 'custom.accentSoft', color: 'custom.accentStrong', borderRadius: '4px', px: 0.25 }}
       >
         {part}
       </Box>
@@ -43,6 +43,7 @@ export default function ProductCard({ product, searchQuery = '' }) {
   const { showToast } = useToast();
   const { isWishlisted, toggle: toggleWish } = useWishlist();
   const { openDrawer } = useCartDrawer();
+  const shouldReduceMotion = useReducedMotion();
   const [quickOpen, setQuickOpen] = useState(false);
   const [pulse, setPulse] = useState(false);
 
@@ -61,144 +62,185 @@ export default function ProductCard({ product, searchQuery = '' }) {
 
   return (
     <>
-      <motion.div
-        whileHover={{ y: -8 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        style={{ height: '100%' }}
+      <Card
+        sx={{
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+          '&:hover': {
+            boxShadow: '0 18px 36px rgba(53,69,47,0.15), 0 6px 14px rgba(185,95,67,0.10)',
+            transform: shouldReduceMotion ? 'none' : 'translateY(-6px)',
+            borderColor: 'custom.sandDeep',
+          },
+          '&:hover .product-img': { transform: shouldReduceMotion ? 'none' : 'scale(1.07)' },
+        }}
       >
-        <Card
-          sx={{
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            transition: 'box-shadow 0.4s ease',
-            '&:hover': { boxShadow: 8 },
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          {/* صورة */}
-          <Box sx={{ position: 'relative', overflow: 'hidden' }}>
+        {/* صورة داخل إطار مقوّس */}
+        <Box sx={{ position: 'relative', p: 1.5, pb: 0 }}>
+          <Box
+            component={RouterLink}
+            to={`/menu/${product.slug}`}
+            aria-label={name}
+            sx={{
+              display: 'block',
+              aspectRatio: '4 / 3.15',
+              bgcolor: 'custom.sandSoft',
+              overflow: 'hidden',
+              borderRadius: '999px 999px 20px 20px',
+            }}
+          >
+            <Box
+              component="img"
+              className="product-img"
+              src={product.image}
+              srcSet={productImageSrcSet(product, [400, 800])}
+              sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 300px"
+              alt={alt}
+              loading="lazy"
+              sx={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                transition: 'transform 0.6s ease',
+                filter: product.available ? 'none' : 'grayscale(0.55)',
+              }}
+            />
+          </Box>
+
+          {/* شارات */}
+          <Stack
+            spacing={0.75}
+            sx={{ position: 'absolute', top: 22, insetInlineStart: 22, alignItems: 'flex-start' }}
+          >
+            {product.isPopular && product.available && (
+              <Chip
+                label={t('popular')}
+                color="secondary"
+                size="small"
+                sx={{ fontWeight: 800, boxShadow: '0 6px 16px rgba(158,77,53,0.35)' }}
+              />
+            )}
+            {!product.available && (
+              <Chip label={t('outOfStock')} color="error" size="small" sx={{ fontWeight: 800 }} />
+            )}
+          </Stack>
+
+          {/* زر المفضلة */}
+          <IconButton
+            onClick={() => toggleWish(product.id)}
+            aria-label={wished ? t('removeFromWishlist') : t('addToWishlist')}
+            aria-pressed={wished}
+            sx={{
+              position: 'absolute',
+              top: 18,
+              insetInlineEnd: 18,
+              bgcolor: 'rgba(255,253,248,0.94)',
+              color: wished ? '#B42318' : '#545A4B',
+              boxShadow: '0 6px 18px rgba(34,48,31,0.18)',
+              '&:hover': { bgcolor: '#FFFFFF', color: '#B42318' },
+            }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={wished ? 'filled' : 'outline'}
+                initial={{ scale: shouldReduceMotion ? 1 : 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: shouldReduceMotion ? 1 : 0.5, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                style={{ display: 'flex' }}
+              >
+                {wished ? <FavoriteIcon /> : <FavoriteBorderIcon />}
+              </motion.span>
+            </AnimatePresence>
+          </IconButton>
+
+          {/* معاينة سريعة: زر حبّة ظاهر دائمًا للمس ولوحة المفاتيح */}
+          <Button
+            onClick={() => setQuickOpen(true)}
+            startIcon={<VisibilityOutlinedIcon sx={{ fontSize: 18 }} />}
+            sx={{
+              position: 'absolute',
+              bottom: 12,
+              insetInlineEnd: 22,
+              minHeight: 40,
+              paddingInline: '14px',
+              fontSize: '13px',
+              fontWeight: 800,
+              bgcolor: 'rgba(34,48,31,0.82)',
+              color: '#FAF6EE',
+              backdropFilter: 'blur(6px)',
+              '&:hover': { bgcolor: 'custom.brandDeep', color: '#FFFFFF' },
+            }}
+          >
+            {t('quickView')}
+          </Button>
+        </Box>
+
+        <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', pt: 2 }}>
+          <Typography variant="h5" component="h3" sx={{ mb: 0.75 }}>
             <Box
               component={RouterLink}
               to={`/menu/${product.slug}`}
-              sx={{
-                display: 'block',
-                aspectRatio: '4 / 3',
-                bgcolor: 'custom.surfaceSecondary',
-                overflow: 'hidden',
-              }}
+              sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
             >
-              <Box
-                component={motion.img}
-                src={product.image}
-                srcSet={productImageSrcSet(product, [400, 800])}
-                sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 300px"
-                alt={alt}
-                loading="lazy"
-                whileHover={{ scale: 1.08 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
-              />
-            </Box>
-
-            {!product.available && (
-              <Box sx={{ position: 'absolute', top: 12, left: 12 }}>
-                <Chip label={t('outOfStock')} color="error" size="small" />
-              </Box>
-            )}
-
-            {/* زر المفضلة */}
-            <Box sx={{ position: 'absolute', top: 8, right: 8 }}>
-              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                <IconButton
-                  onClick={() => toggleWish(product.id)}
-                  aria-label={wished ? t('removeFromWishlist') : t('addToWishlist')}
-                  size="small"
-                  sx={{
-                    bgcolor: 'background.paper',
-                    '&:hover': { bgcolor: 'background.paper' },
-                  }}
-                >
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={wished ? 'filled' : 'outline'}
-                      initial={{ scale: 0.5, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0.5, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      {wished ? (
-                        <FavoriteIcon color="error" fontSize="small" />
-                      ) : (
-                        <FavoriteBorderIcon fontSize="small" />
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                </IconButton>
-              </motion.div>
-            </Box>
-
-            {/* زر Quick View */}
-            <Box
-              sx={{
-                position: 'absolute',
-                bottom: 8,
-                right: 8,
-                // ظاهر دائمًا: قابل للاكتشاف باللمس ولوحة المفاتيح
-                opacity: 1,
-              }}
-            >
-              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                <IconButton
-                  onClick={() => setQuickOpen(true)}
-                  aria-label={t('quickView')}
-                  size="small"
-                  sx={{ bgcolor: 'background.paper', '&:hover': { bgcolor: 'background.paper' } }}
-                >
-                  <VisibilityIcon fontSize="small" />
-                </IconButton>
-              </motion.div>
-            </Box>
-          </Box>
-
-          <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            {product.isPopular && (
-              <Chip label={t('popular')} color="primary" size="small" sx={{ mb: 1, alignSelf: 'flex-start' }} />
-            )}
-            <Typography variant="h5" component="h3" sx={{ mb: 1 }}>
               {highlight(name, searchQuery)}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, flex: 1 }}>
-              {desc}
-            </Typography>
+            </Box>
+          </Typography>
+          <Typography
+            variant="body2"
+            color="textSecondary"
+            sx={{
+              mb: 2,
+              flex: 1,
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }}
+          >
+            {desc}
+          </Typography>
 
-            <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mt: 'auto' }}>
-              <Typography sx={{ fontSize: '20px', fontWeight: 700, color: 'primary.main' }}>
+          <Box
+            aria-hidden="true"
+            sx={{ borderTop: '1.5px dashed', borderColor: 'custom.sand', mb: 2 }}
+          />
+
+          <Stack direction="row" spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: 'center', mt: 'auto' }}>
+            <Box>
+              <Typography variant="caption" color="textSecondary" sx={{ display: 'block', lineHeight: 1.3 }}>
+                {t('price')}
+              </Typography>
+              <Typography sx={{ fontSize: '21px', fontWeight: 800, color: 'primary.main', lineHeight: 1.25 }}>
                 {formatPrice(product.price, lang)}
               </Typography>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  variant="contained"
-                  size="small"
-                  startIcon={<AddShoppingCartIcon />}
-                  disabled={!product.available}
-                  onClick={handleAdd}
-                  sx={pulse ? {
-                    animation: 'pulse 0.6s ease',
-                    '@keyframes pulse': {
-                      '0%,100%': { transform: 'scale(1)' },
-                      '50%': { transform: 'scale(1.1)' },
-                    },
-                  } : {}}
-                >
-                  {t('addToCart')}
-                </Button>
-              </motion.div>
-            </Stack>
-          </CardContent>
-        </Card>
-      </motion.div>
+            </Box>
+            <Button
+              variant="contained"
+              color="secondary"
+              startIcon={<AddShoppingCartIcon />}
+              disabled={!product.available}
+              onClick={handleAdd}
+              sx={{
+                minHeight: 48,
+                paddingInline: '18px',
+                ...(pulse && !shouldReduceMotion
+                  ? {
+                      animation: 'loqma-pulse 0.6s ease',
+                      '@keyframes loqma-pulse': {
+                        '0%,100%': { transform: 'scale(1)' },
+                        '50%': { transform: 'scale(1.07)' },
+                      },
+                    }
+                  : {}),
+              }}
+            >
+              {t('addToCart')}
+            </Button>
+          </Stack>
+        </CardContent>
+      </Card>
 
       <QuickViewModal product={product} open={quickOpen} onClose={() => setQuickOpen(false)} />
     </>

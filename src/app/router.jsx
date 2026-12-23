@@ -2,7 +2,7 @@
 // الصفحات تُحمّل كسولًا حسب المسار (تقسيم كود)، مع هيكل تحميل لائق.
 import { Suspense, lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Box, Container, Skeleton } from '@mui/material';
 
 import HomePage from '../pages/HomePage'; // الصفحة الرئيسية فورية لتجنّب إزاحة التخطيط (CLS) عند استبدال هيكل التحميل
@@ -19,9 +19,8 @@ const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 function PageFallback() {
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }} aria-busy="true">
-      <Skeleton variant="text" width="40%" height={48} sx={{ mb: 2 }} />
-      <Skeleton variant="text" width="65%" sx={{ mb: 4 }} />
+    <Container maxWidth="lg" sx={{ py: 5 }} aria-busy="true">
+      <Skeleton variant="rounded" height={150} sx={{ mb: 4, borderRadius: '28px' }} />
       <Box
         sx={{
           display: 'grid',
@@ -31,7 +30,7 @@ function PageFallback() {
       >
         {[0, 1, 2].map((i) => (
           <Box key={i}>
-            <Skeleton variant="rectangular" sx={{ aspectRatio: '4 / 3', borderRadius: 2 }} />
+            <Skeleton variant="rectangular" sx={{ aspectRatio: '4 / 3', borderRadius: '22px' }} />
             <Skeleton variant="text" width="70%" sx={{ mt: 1 }} />
             <Skeleton variant="text" width="45%" />
           </Box>
@@ -42,12 +41,13 @@ function PageFallback() {
 }
 
 export default function AppRouter() {
+  const shouldReduceMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -8 }}
+      transition={{ duration: shouldReduceMotion ? 0.01 : 0.35, ease: [0.22, 1, 0.36, 1] }}
       style={{
         flex: 1,
         display: 'flex',

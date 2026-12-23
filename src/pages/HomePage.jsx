@@ -1,10 +1,7 @@
 // src/pages/HomePage.jsx
-import { Box, Button, Container, Card, CardContent, Typography } from '@mui/material';
+import { Box, Button, Container } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import RestaurantIcon from '@mui/icons-material/Restaurant';
-import LocalDiningIcon from '@mui/icons-material/LocalDining';
-import PaymentIcon from '@mui/icons-material/Payment';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 import { useAppSettings } from '../context/AppSettingsContext';
 import { products } from '../data/products';
@@ -23,7 +20,7 @@ import GalleryStrip from '../components/home/GalleryStrip';
 import Testimonials from '../components/home/Testimonials';
 
 export default function HomePage() {
-  const { t } = useAppSettings();
+  const { t, isRtl } = useAppSettings();
 
   const featured = products.filter((p) => p.featured && p.available).slice(0, 4);
   const featuredIds = new Set(featured.map((p) => p.id));
@@ -32,74 +29,64 @@ export default function HomePage() {
     .filter((p) => p.isPopular && p.available && !featuredIds.has(p.id))
     .slice(0, 4);
 
-  const features = [
-    { icon: RestaurantIcon, title: t('why1Title'), text: t('why1Text') },
-    { icon: LocalDiningIcon, title: t('why2Title'), text: t('why2Text') },
-    { icon: PaymentIcon, title: t('why3Title'), text: t('why3Text') },
-  ];
-
   return (
     <Box>
       <SEO
-        title={t('brandName')}
-        description="مطعم عربي معاصر. استكشف القائمة، أضف الأطباق للسلة، وأكمل تجربة طلب سهلة."
+        title={t('metaHomeTitle')}
+        description={t('metaHomeDescription')}
         path="/"
         jsonLd={[organizationSchema, websiteSchema]}
       />
 
       <HeroBanner />
       <TrustBar />
-      <HowItWorks />
       <CategoriesGrid />
 
-      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 8 } }}>
-        <Reveal>
-          <SectionTitle title={t('featuredTitle')} subtitle={t('featuredSubtitle')} />
-        </Reveal>
-        <ProductGrid products={featured} />
-        <Reveal delay={0.15}>
-          <Box sx={{ textAlign: 'center', mt: 4 }}>
-            <Button component={RouterLink} to="/menu" variant="outlined" size="large">
-              {t('viewAllMenu')}
-            </Button>
-          </Box>
-        </Reveal>
-      </Container>
-
-      <PromoBanner />
-
-      <Box sx={{ bgcolor: 'custom.surfaceSecondary', py: { xs: 6, md: 8 } }}>
-        <Container maxWidth="lg">
+      <Box sx={{ bgcolor: 'custom.brandSubtle', borderBlock: '1px solid', borderColor: 'custom.border' }}>
+        <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
           <Reveal>
-            <SectionTitle title={t('popularTitle')} subtitle={t('popularSubtitle')} />
+            <SectionTitle
+              eyebrow={t('navMenu')}
+              title={t('featuredTitle')}
+              subtitle={t('featuredSubtitle')}
+            />
           </Reveal>
-          <ProductGrid products={popular} />
+          <ProductGrid products={featured} />
+          <Reveal delay={0.15}>
+            <Box sx={{ textAlign: 'center', mt: 5 }}>
+              <Button
+                component={RouterLink}
+                to="/menu"
+                variant="outlined"
+                size="large"
+                endIcon={isRtl ? null : <ArrowForwardIcon />}
+                startIcon={isRtl ? <ArrowForwardIcon sx={{ transform: 'scaleX(-1)' }} /> : null}
+                sx={{ bgcolor: 'background.paper' }}
+              >
+                {t('viewAllMenu')}
+              </Button>
+            </Box>
+          </Reveal>
         </Container>
       </Box>
 
-      <GalleryStrip />
-      <Testimonials />
+      <PromoBanner />
+      <HowItWorks />
 
-      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 8 } }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
         <Reveal>
-          <SectionTitle title={t('whyTitle')} align="center" />
+          <SectionTitle
+            eyebrow={t('navMenu')}
+            title={t('popularTitle')}
+            subtitle={t('popularSubtitle')}
+          />
         </Reveal>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 3 }}>
-          {features.map((f, i) => (
-            <Reveal key={f.title} delay={0.1 * i}>
-              <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} style={{ height: '100%' }}>
-                <Card sx={{ height: '100%' }}>
-                  <CardContent sx={{ textAlign: 'center', py: 4 }}>
-                    <f.icon sx={{ fontSize: 40, color: 'primary.main', mb: 2 }} />
-                    <Typography variant="h4" component="h3" sx={{ mb: 1 }}>{f.title}</Typography>
-                    <Typography variant="body2" color="text.secondary">{f.text}</Typography>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </Reveal>
-          ))}
-        </Box>
+        <ProductGrid products={popular} />
       </Container>
+
+      <GalleryStrip />
+      {/* «أجواء حول المائدة» يحمل قيم why بصريًا (بديل الآراء المخترعة وقسم Why المكرر) */}
+      <Testimonials />
     </Box>
   );
 }

@@ -1,74 +1,145 @@
 // src/components/home/Testimonials.jsx
-import { Box, Card, CardContent, Container, Rating, Stack, Typography } from '@mui/material';
-import { motion } from 'framer-motion';
-import FormatQuoteIcon from '@mui/icons-material/FormatQuote';
+// قسم «أجواء حول المائدة»: صور أطباق وقيم من مفاتيح why الحالية.
+// بلا أسماء أو نجوم أو تقييمات مخترعة.
+import { Box, Card, CardContent, Container, Stack, Typography } from '@mui/material';
+import { motion, useReducedMotion } from 'framer-motion';
+import RestaurantOutlinedIcon from '@mui/icons-material/RestaurantOutlined';
+import PriceCheckOutlinedIcon from '@mui/icons-material/PriceCheckOutlined';
+import TouchAppOutlinedIcon from '@mui/icons-material/TouchAppOutlined';
 import { useAppSettings } from '../../context/AppSettingsContext';
 import Reveal from '../common/Reveal';
-
-const container = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.15, delayChildren: 0.1 } },
-};
-
-const item = {
-  hidden: { opacity: 0, y: 40, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+import SectionTitle from '../common/SectionTitle';
 
 export default function Testimonials() {
-  const { t, lang } = useAppSettings();
+  const { t } = useAppSettings();
+  const shouldReduceMotion = useReducedMotion();
 
-  const reviews = [
-    { nameAr: 'سارة', nameEn: 'Sarah', stars: 5, textAr: 'تجربة ممتازة، الطعام وصل دافئًا والطلب كان سهلاً.', textEn: 'Excellent experience, food arrived warm and ordering was easy.' },
-    { nameAr: 'محمد', nameEn: 'Mohammed', stars: 5, textAr: 'القائمة منظمة والبحث سريع. أعجبني المنسف.', textEn: 'Menu is organized and search is fast. Loved the mansaf.' },
-    { nameAr: 'ليلى', nameEn: 'Layla', stars: 4, textAr: 'الكنافة رائعة، أنصح بتجربتها.', textEn: 'The kunafa is amazing, highly recommend it.' },
+  const cards = [
+    {
+      icon: RestaurantOutlinedIcon,
+      image: 'lamb-mansaf',
+      title: t('why1Title'),
+      text: t('why1Text'),
+    },
+    {
+      icon: PriceCheckOutlinedIcon,
+      image: 'hummus',
+      title: t('why2Title'),
+      text: t('why2Text'),
+    },
+    {
+      icon: TouchAppOutlinedIcon,
+      image: 'kunafa',
+      title: t('why3Title'),
+      text: t('why3Text'),
+    },
   ];
 
+  const container = {
+    hidden: {},
+    visible: { transition: { staggerChildren: shouldReduceMotion ? 0 : 0.13, delayChildren: 0.05 } },
+  };
+  const item = {
+    hidden: shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 34 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: shouldReduceMotion ? 0.01 : 0.6, ease: [0.22, 1, 0.36, 1] },
+    },
+  };
+
   return (
-    <Box sx={{ bgcolor: 'custom.surfaceSecondary', py: { xs: 6, md: 8 } }}>
+    <Box sx={{ bgcolor: 'custom.sandSoft', borderBlock: '1px solid', borderColor: 'custom.border', py: { xs: 6, md: 9 } }}>
       <Container maxWidth="lg">
         <Reveal>
-          <Box sx={{ textAlign: 'center', mb: 5 }}>
-            <Typography variant="h2" component="h2" sx={{ mb: 1 }}>{t('testimonialsTitle')}</Typography>
-          </Box>
+          <SectionTitle
+            eyebrow={t('whyTitle')}
+            title={t('testimonialsTitle')}
+            subtitle={t('testimonialsSubtitle')}
+            align="center"
+          />
         </Reveal>
 
         <motion.div
           variants={container}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: false, margin: '-80px' }}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '24px',
-          }}
+          viewport={{ once: true, margin: '-60px' }}
         >
-          {reviews.map((r, i) => (
-            <motion.div key={i} variants={item}>
-              <motion.div whileHover={{ y: -4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                <Card sx={{ height: '100%' }}>
-                  <CardContent sx={{ p: 3 }}>
-                    <FormatQuoteIcon sx={{ fontSize: 40, color: 'primary.main', opacity: 0.3, mb: 1 }} />
-                    <Typography variant="body1" sx={{ mb: 3, minHeight: 80 }}>
-                      {lang === 'ar' ? r.textAr : r.textEn}
-                    </Typography>
-                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {lang === 'ar' ? r.nameAr : r.nameEn}
-                      </Typography>
-                      <Rating value={r.stars} readOnly size="small" />
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' },
+              gap: { xs: 2.5, md: 3.5 },
+              alignItems: 'stretch',
+            }}
+          >
+            {cards.map((card, i) => (
+              <motion.div key={card.title} variants={item} style={{ height: '100%' }}>
+                <Card
+                  sx={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    mt: { sm: i === 1 ? 3.5 : 0 },
+                    '&:hover': {
+                      boxShadow: '0 18px 36px rgba(53,69,47,0.15)',
+                      transform: shouldReduceMotion ? 'none' : 'translateY(-5px)',
+                    },
+                    '&:hover img': { transform: shouldReduceMotion ? 'none' : 'scale(1.06)' },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      m: 1.5,
+                      mb: 0,
+                      borderRadius: '999px 999px 20px 20px',
+                      overflow: 'hidden',
+                      aspectRatio: '4 / 3.1',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Box
+                      component="img"
+                      src={`/images/products/${card.image}-400.webp`}
+                      srcSet={`/images/products/${card.image}-400.webp 400w, /images/products/${card.image}-800.webp 800w`}
+                      sizes="(max-width: 600px) 100vw, 360px"
+                      alt=""
+                      loading="lazy"
+                      sx={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        transition: 'transform 0.6s ease',
+                      }}
+                    />
+                  </Box>
+                  <CardContent sx={{ flex: 1, pt: 2.5 }}>
+                    <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', mb: 1.25 }}>
+                      <Box
+                        sx={{
+                          width: 42,
+                          height: 46,
+                          flexShrink: 0,
+                          borderRadius: '999px 999px 12px 12px',
+                          bgcolor: 'custom.accentSoft',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <card.icon sx={{ fontSize: 22, color: 'custom.accentStrong' }} />
+                      </Box>
+                      <Typography variant="h5" component="h3">{card.title}</Typography>
                     </Stack>
+                    <Typography variant="body2" color="textSecondary">
+                      {card.text}
+                    </Typography>
                   </CardContent>
                 </Card>
               </motion.div>
-            </motion.div>
-          ))}
+            ))}
+          </Box>
         </motion.div>
       </Container>
     </Box>
