@@ -7,7 +7,6 @@ export const translations = {
   ar: {
     // Brand
     brandName: 'لُقمة',
-    brandNameEn: 'LOQMA',
 
     // بيانات التواصل في src/config/site.js (إعداد مركزي واحد، قيم تجريبية)
 
@@ -20,7 +19,6 @@ export const translations = {
     navFaq: 'الأسئلة الشائعة',
     cartAriaLabel: 'سلة الطلب',
     switchLanguage: 'English',
-    switchTheme: 'الوضع الداكن',
     toggleTheme: 'تبديل الوضع',
     wishlistTitle: 'الأطباق المفضلة',
 
@@ -28,19 +26,15 @@ export const translations = {
     addToCart: 'أضف إلى السلة',
     viewDetails: 'عرض التفاصيل',
     continueShopping: 'تابع تصفّح القائمة',
-    backToCart: 'العودة إلى السلة',
     backToMenu: 'العودة إلى قائمة الطعام',
     confirmOrder: 'تأكيد الطلب التجريبي',
-    delete: 'حذف',
     removeItem: 'حذف الصنف',
     clearCart: 'إفراغ السلة',
     price: 'السعر',
     quantity: 'الكمية',
     total: 'الإجمالي',
     subtotal: 'المجموع الفرعي',
-    loading: 'جارٍ التحميل...',
     error: 'حدث خطأ',
-    currency: '₪',
     close: 'إغلاق',
 
     // Home — Hero
@@ -93,8 +87,6 @@ export const translations = {
     hiw3Desc: 'راجع الأسعار والخصم التجريبي ثم أكّد الطلب التجريبي',
 
     // Newsletter — نموذج تجريبي لا يرسل شيئًا
-    newsletterTitle: 'تابع جديد القائمة',
-    newsletterSubtitle: 'نموذج تجريبي ضمن نسخة العرض، لن يُرسل بريدك إلى أي جهة',
     newsletterPlaceholder: 'بريدك الإلكتروني',
     newsletterBtn: 'اشترك',
     newsletterSuccess: 'شكرًا لاهتمامك! هذا نموذج تجريبي لم يُرسل إلى أي جهة',
@@ -109,7 +101,6 @@ export const translations = {
     aboutStatCategories: 'تصنيفات',
     aboutStatFresh: 'أطباق عربية',
     aboutStatYear: 'نسخة العرض',
-    aboutTeamTitle: 'من يقف خلف التجربة',
 
     // Contact — البيانات المعروضة تجريبية من src/config/site.js
     contactTitle: 'تواصل معنا',
@@ -163,7 +154,6 @@ export const translations = {
     outOfStock: 'غير متوفر حاليًا',
     available: 'متوفر',
     popular: 'من اختياراتنا',
-    new: 'جديد',
 
     // Categories
     catAppetizers: 'المقبلات والسلطات',
@@ -179,7 +169,6 @@ export const translations = {
     selectQuantity: 'اختر الكمية',
     increaseQty: 'زيادة الكمية',
     decreaseQty: 'تقليل الكمية',
-    selectOption: 'اختر الخيار',
     selectSize: 'اختر الحجم',
     selectExtras: 'إضافات اختيارية',
     menuAriaLabel: 'قائمة التنقل',
@@ -199,7 +188,6 @@ export const translations = {
     cartEmpty: 'سلتك فارغة',
     cartEmptyText: 'أضف بعض الأطباق من قائمة الطعام لتبدأ تجربة الطلب.',
     exploreMenu: 'استكشف قائمة الطعام',
-    itemTotal: 'إجمالي الصنف',
     orderSummary: 'ملخص الطلب',
     proceedToCheckout: 'متابعة مراجعة الطلب',
     itemsCount: (n) => (n === 1 ? 'قطعة واحدة' : n === 2 ? 'قطعتان' : n <= 10 ? `${n} قطع` : `${n} قطعة`),
@@ -244,7 +232,6 @@ export const translations = {
     footerNewsletterSubtitle: 'نموذج تجريبي ضمن نسخة العرض، لن يُرسل بريدك إلى أي جهة',
     footerQuickLinks: 'روابط سريعة',
     footerCategories: 'تصنيفات القائمة',
-    footerContact: 'تواصل',
     footerRights: 'جميع الحقوق محفوظة.',
 
     // تنبيه نسخة العرض — مفتاح جديد لمسار التصميم عند الحاجة
@@ -277,14 +264,11 @@ export const translations = {
     metaProductNotFoundDescription: 'هذا الطبق غير موجود في قائمة طعام لُقمة. تصفّح القائمة لاكتشاف أطباق شامية وفلسطينية أخرى.',
 
     // Errors
-    loadError: 'تعذّر تحميل البيانات.',
-    tryAgain: 'حاول مرة أخرى',
   },
 
   en: {
     // Brand
     brandName: 'LOQMA',
-    brandNameEn: 'LOQMA',
 
     // Contact details live in src/config/site.js (single central config, demo values)
 
@@ -297,7 +281,6 @@ export const translations = {
     navFaq: 'FAQ',
     cartAriaLabel: 'Order cart',
     switchLanguage: 'العربية',
-    switchTheme: 'Dark Mode',
     toggleTheme: 'Toggle theme',
     wishlistTitle: 'Favorite Dishes',
 
@@ -305,19 +288,15 @@ export const translations = {
     addToCart: 'Add to Cart',
     viewDetails: 'View Details',
     continueShopping: 'Keep Browsing the Menu',
-    backToCart: 'Back to Cart',
     backToMenu: 'Back to Food Menu',
     confirmOrder: 'Confirm Demo Order',
-    delete: 'Delete',
     removeItem: 'Remove item',
     clearCart: 'Clear Cart',
     price: 'Price',
     quantity: 'Quantity',
     total: 'Total',
     subtotal: 'Subtotal',
-    loading: 'Loading...',
     error: 'An error occurred',
-    currency: '₪',
     close: 'Close',
 
     // Home — Hero
@@ -371,8 +350,6 @@ export const translations = {
     hiw3Desc: 'Check prices and the demo discount, then confirm your demo order',
 
     // Newsletter — demo form, sends nothing
-    newsletterTitle: 'Follow Menu Updates',
-    newsletterSubtitle: 'A demo form within this showcase; your email is not sent anywhere',
     newsletterPlaceholder: 'Your email',
     newsletterBtn: 'Subscribe',
     newsletterSuccess: 'Thanks for your interest! This demo form sent nothing anywhere',
@@ -387,7 +364,6 @@ export const translations = {
     aboutStatCategories: 'Categories',
     aboutStatFresh: 'Arabic dishes',
     aboutStatYear: 'Showcase edition',
-    aboutTeamTitle: 'Behind the Experience',
 
     // Contact — displayed details are demo data from src/config/site.js
     contactTitle: 'Contact Us',
@@ -441,7 +417,6 @@ export const translations = {
     outOfStock: 'Currently unavailable',
     available: 'Available',
     popular: 'Our pick',
-    new: 'New',
 
     // Categories
     catAppetizers: 'Appetizers & Salads',
@@ -457,7 +432,6 @@ export const translations = {
     selectQuantity: 'Select quantity',
     increaseQty: 'Increase quantity',
     decreaseQty: 'Decrease quantity',
-    selectOption: 'Select option',
     selectSize: 'Choose size',
     selectExtras: 'Optional extras',
 
@@ -477,7 +451,6 @@ export const translations = {
     cartEmpty: 'Your cart is empty',
     cartEmptyText: 'Add some dishes from the food menu to start the ordering experience.',
     exploreMenu: 'Explore the Food Menu',
-    itemTotal: 'Item total',
     orderSummary: 'Order Summary',
     proceedToCheckout: 'Continue to Order Review',
     itemsCount: (n) => `${n} ${n === 1 ? 'piece' : 'pieces'}`,
@@ -522,7 +495,6 @@ export const translations = {
     footerNewsletterSubtitle: 'A demo form within this showcase; your email is not sent anywhere',
     footerQuickLinks: 'Quick Links',
     footerCategories: 'Menu Categories',
-    footerContact: 'Contact',
     footerRights: 'All rights reserved.',
 
     // Demo notice — new key for the design track if needed
@@ -555,16 +527,5 @@ export const translations = {
     metaProductNotFoundDescription: 'This dish is not on the LOQMA food menu. Browse the menu to discover other Levantine and Palestinian dishes.',
 
     // Errors
-    loadError: 'Failed to load data.',
-    tryAgain: 'Try again',
   },
 };
-
-export function getTranslator(lang) {
-  const dict = translations[lang] || translations.ar;
-  return (key, ...args) => {
-    const value = dict[key];
-    if (typeof value === 'function') return value(...args);
-    return value ?? key;
-  };
-}

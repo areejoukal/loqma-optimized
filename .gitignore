@@ -34,3 +34,13 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+# Coverage / test output
+coverage/
+.nyc_output/
+
+# Vercel local state
+.vercel/
+
+# Misc
+*.tsbuildinfo
+.eslintcache

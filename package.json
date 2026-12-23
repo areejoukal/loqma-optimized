@@ -1,13 +1,14 @@
 {
-  "name": "loqma",
-  "private": true,
+  "name": "loqma-optimized",
   "version": "1.0.0",
+  "private": true,
+  "description": "LOQMA — Arabic restaurant front-end showcase: bilingual menu, cart, wishlist and demo checkout (React + Vite + MUI).",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint .",
     "preview": "vite preview",
+    "lint": "eslint .",
     "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {

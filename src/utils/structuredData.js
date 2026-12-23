@@ -54,28 +54,6 @@ export function productSchema(product, lang = 'ar') {
 }
 
 // قائمة الطعام كاملة بأقسامها — تُستخدم في صفحة القائمة
-export function menuSchema(categories, products, lang = 'ar') {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Menu',
-    name: lang === 'ar' ? 'قائمة طعام لُقمة' : 'LOQMA Food Menu',
-    description:
-      lang === 'ar'
-        ? 'قائمة طعام عربية: مقبلات شامية، أطباق رئيسية فلسطينية وشامية، حلويات عربية ومشروبات.'
-        : 'An Arabic food menu: Levantine appetizers, Palestinian and Levantine mains, Arabic desserts and drinks.',
-    url: `${SITE_URL}/menu`,
-    inLanguage: lang,
-    hasMenuSection: categories.map((category) => ({
-      '@type': 'MenuSection',
-      name: category.name[lang],
-      description: category.description?.[lang],
-      hasMenuItem: products
-        .filter((product) => product.categoryId === category.id)
-        .map((product) => menuItemSchema(product, lang)),
-    })),
-  };
-}
-
 export function breadcrumbSchema(items) {
   return {
     '@context': 'https://schema.org',

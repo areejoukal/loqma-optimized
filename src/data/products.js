@@ -264,10 +264,6 @@ export const products = [
 
 export function getProductBySlug(slug) { return products.find((p) => p.slug === slug); }
 export function getProductById(id) { return products.find((p) => p.id === id); }
-export function getProductsByCategory(categoryId) {
-  if (!categoryId || categoryId === 'all') return products;
-  return products.filter((p) => p.categoryId === categoryId);
-}
 // الخيارات نوعان: size (اختيار واحد) وextra (اختيار متعدد)
 export function getSizeOptions(product) {
   return product.options?.filter((o) => o.type === 'size') ?? [];

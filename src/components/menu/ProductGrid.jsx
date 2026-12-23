@@ -2,7 +2,6 @@
 import { Box } from '@mui/material';
 import { motion, useReducedMotion } from 'framer-motion';
 import ProductCard from './ProductCard';
-import ProductCardSkeleton from './ProductCardSkeleton';
 
 export default function ProductGrid({ products, searchQuery = '', gridKey = '' }) {
   const shouldReduceMotion = useReducedMotion();
@@ -49,23 +48,3 @@ export default function ProductGrid({ products, searchQuery = '', gridKey = '' }
   );
 }
 
-export function ProductGridSkeleton({ count = 4 }) {
-  return (
-    <Box
-      sx={{
-        display: 'grid',
-        gap: 3,
-        gridTemplateColumns: {
-          xs: 'minmax(0, 1fr)',
-          sm: 'repeat(2, minmax(0, 1fr))',
-          md: 'repeat(3, minmax(0, 1fr))',
-          lg: 'repeat(4, minmax(0, 1fr))',
-        },
-      }}
-    >
-      {Array.from({ length: count }).map((_, i) => (
-        <ProductCardSkeleton key={i} />
-      ))}
-    </Box>
-  );
-}
