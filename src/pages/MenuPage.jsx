@@ -80,16 +80,18 @@ export default function MenuPage() {
       <Box
         sx={{
           position: 'sticky',
-          top: { xs: 72, md: 88 },
+          top: { xs: 63, md: 75 },
           zIndex: 20,
-          borderRadius: { xs: '22px', md: '26px' },
+          borderRadius: { xs: '0 0 22px 22px', md: '0 0 26px 26px' },
+          mx: { xs: -2, sm: -3 },
+          px: { xs: 4, sm: 5.5, md: 6 },
           border: '1px solid',
           borderColor: 'custom.border',
           bgcolor: 'custom.navGlass',
           backdropFilter: 'blur(14px) saturate(1.2)',
           WebkitBackdropFilter: 'blur(14px) saturate(1.2)',
           boxShadow: '0 12px 32px rgba(53,69,47,0.10)',
-          p: { xs: 2, md: 2.5 },
+          py: { xs: 2, md: 2.5 },
           mb: 3.5,
         }}
       >
