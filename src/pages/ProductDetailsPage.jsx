@@ -247,7 +247,7 @@ export default function ProductDetailsPage() {
               {product.name[lang]}
             </Typography>
             <DotOrnament sx={{ mb: 2.5 }} />
-            <Typography variant="subtitle1" color="textSecondary" sx={{ mb: 3.5, maxWidth: 560 }}>
+            <Typography variant="subtitle1" component="p" color="textSecondary" sx={{ mb: 3.5, maxWidth: 560 }}>
               {product.description[lang]}
             </Typography>
 

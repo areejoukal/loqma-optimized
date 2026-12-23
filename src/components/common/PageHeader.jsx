@@ -37,7 +37,7 @@ export default function PageHeader({ title, subtitle, eyebrow, align = 'start', 
           {title}
         </Typography>
         {subtitle && (
-          <Typography variant="subtitle1" color="textSecondary">
+          <Typography variant="subtitle1" component="p" color="textSecondary">
             {subtitle}
           </Typography>
         )}

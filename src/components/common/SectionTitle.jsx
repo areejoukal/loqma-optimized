@@ -13,7 +13,7 @@ export default function SectionTitle({ title, subtitle, eyebrow, align = 'start'
       <DotOrnament align={align} sx={{ mb: subtitle ? 2 : 0 }} />
       {subtitle && (
         <Typography
-          variant="subtitle1"
+          variant="subtitle1" component="p"
           color="textSecondary"
           sx={{ maxWidth: 640, mx: centered ? 'auto' : 0 }}
         >
