@@ -4,7 +4,7 @@
 // القيمة الافتراضية هي النطاق الحي الحالي حتى لا تنكسر الروابط قبل الحسم.
 const envSiteUrl = import.meta.env?.VITE_SITE_URL;
 
-export const SITE_URL = (envSiteUrl || 'https://loqma-jet.vercel.app').replace(/\/+$/, '');
+export const SITE_URL = (envSiteUrl || 'https://loqma-optimized-lqxe.vercel.app').replace(/\/+$/, '');
 
 // بيانات تواصل تجريبية (Demo) — استبدلها هنا فقط عند توفر بيانات حقيقية.
 // الروابط الاجتماعية الفارغة تُعرض معطّلة بصريًا بدل توجيه الزائر لصفحات عامة.

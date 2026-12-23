@@ -6,7 +6,7 @@
 
 ![LOQMA Banner](public/images/products/grilled-chicken-1200.webp)
 
-**النسخة السابقة حية على:** https://loqma-jet.vercel.app/ — هذه النسخة المحسّنة لم تُنشر بعد، وسيُحدّث الرابط بعد نشرها.
+**الموقع الحي:** https://loqma-optimized-lqxe.vercel.app/
 
 ---
 

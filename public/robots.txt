@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://loqma-jet.vercel.app/sitemap.xml
+Sitemap: https://loqma-optimized-lqxe.vercel.app/sitemap.xml
