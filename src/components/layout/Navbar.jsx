@@ -27,7 +27,7 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useCartDrawer } from '../../context/CartDrawerContext';
 
 export default function Navbar() {
-  const { t, mode, toggleMode, toggleLang, isRtl } = useAppSettings();
+  const { t, mode, toggleMode, toggleLang } = useAppSettings();
   const { totalQuantity } = useCart();
   const { count: wishCount } = useWishlist();
   const { openDrawer } = useCartDrawer();
@@ -175,7 +175,7 @@ export default function Navbar() {
 
       {/* قائمة الجوال الجانبية */}
       <Drawer
-        anchor={isRtl ? 'right' : 'left'}
+        anchor="left"
         open={mobileMenu}
         onClose={() => setMobileMenu(false)}
         slotProps={{
